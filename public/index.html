@@ -16,8 +16,8 @@
       } catch (e) {}
     })();
   </script>
-  <!-- Tailwind CSS Play CDN -->
-  <script src="https://cdn.tailwindcss.com" crossorigin="anonymous"></script>
+  <!-- Tailwind CSS Play CDN (omit crossorigin: cdn.tailwindcss.com sends no ACAO header) -->
+  <script src="https://cdn.tailwindcss.com"></script>
   <script>
     if (typeof tailwind !== 'undefined') {
       tailwind.config = {
@@ -64,10 +64,10 @@
             <i data-lucide="compass" class="w-5 h-5 sm:w-6 sm:h-6"></i>
           </div>
           <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="font-extrabold text-sm sm:text-base lg:text-lg tracking-tight text-slate-900 truncate">高考数学真题云题库</span>
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-sm sm:text-base lg:text-lg tracking-tight text-slate-900 whitespace-nowrap">高考数学真题云题库</span>
               <span id="header-year-span" class="hidden sm:inline-block bg-blue-100 text-blue-800 text-[11px] px-2 py-0.5 rounded-full font-bold whitespace-nowrap">1952 - 2026</span>
-              <span id="header-stats-badge" class="hidden xl:inline-block bg-emerald-100 text-emerald-800 text-[11px] px-2 py-0.5 rounded-full font-medium whitespace-nowrap">75年真题·16,273题</span>
+              <span id="header-stats-badge" class="hidden 2xl:inline-block bg-emerald-100 text-emerald-800 text-[11px] px-2 py-0.5 rounded-full font-medium whitespace-nowrap">75年真题·16,273题</span>
             </div>
             <p class="text-[11px] text-slate-500 hidden md:block truncate">可读 · 可拆分 · 可刷题 · 可变式 · 可组卷的高考数学图文工程系统</p>
           </div>
@@ -667,9 +667,9 @@
           <table class="w-full min-w-[680px] text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
             <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-[11px]">
               <tr>
-                <th class="py-2.5 px-3">核心知识域</th>
-                <th class="py-2.5 px-3">高考平均分</th>
-                <th class="py-2.5 px-3">命题频率与题型</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">核心知识域</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">高考平均分</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">命题频率与题型</th>
                 <th class="py-2.5 px-3">必考典型考法</th>
                 <th class="py-2.5 px-3">高频失分陷阱</th>
                 <th class="py-2.5 px-3">备考攻坚建议</th>

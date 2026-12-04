@@ -1,5 +1,11 @@
 /* Custom CSS for Gaokao Math Question Bank System (Unified Authoritative Stylesheet) */
 
+/* Baseline visibility safeguard if external Tailwind CDN is slow/unreachable.
+   IMPORTANT: Never use !important here so Tailwind responsive overrides (sm:inline, lg:flex) win cleanly. */
+.hidden {
+  display: none;
+}
+
 /* Smooth KaTeX container */
 .katex-display {
   overflow-x: auto;
@@ -223,11 +229,18 @@ html.dark .bg-slate-100,
 html.dark .bg-slate-100\/80 {
   background-color: #0f172a !important;
 }
+html.dark .bg-slate-200,
+html.dark .bg-slate-200\/70,
+html.dark .bg-slate-200\/80 {
+  background-color: #334155 !important;
+}
 html.dark .border-slate-100,
 html.dark .border-slate-200,
 html.dark .border-slate-200\/80,
 html.dark .border-slate-200\/90,
-html.dark .border-slate-300 {
+html.dark .border-slate-300,
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
   border-color: #334155 !important;
 }
 html.dark .text-slate-900,
@@ -266,57 +279,93 @@ html.dark .bg-amber-50\/80,
 html.dark .bg-amber-50\/70,
 html.dark .bg-amber-50\/40,
 html.dark .bg-amber-50\/30,
-html.dark .bg-amber-50 {
-  background-color: rgba(120, 53, 15, 0.25) !important;
-  border-color: rgba(217, 119, 6, 0.45) !important;
+html.dark .bg-amber-50,
+html.dark .bg-amber-100,
+html.dark .bg-amber-100\/80 {
+  background-color: rgba(146, 64, 14, 0.34) !important;
+  border-color: rgba(245, 158, 11, 0.48) !important;
 }
 html.dark .text-amber-950,
 html.dark .text-amber-900,
-html.dark .text-amber-800 {
+html.dark .text-amber-800,
+html.dark .text-amber-700 {
   color: #fde68a !important;
 }
 html.dark .bg-emerald-50\/40,
 html.dark .bg-emerald-50\/30,
-html.dark .bg-emerald-50 {
-  background-color: rgba(6, 78, 59, 0.25) !important;
-  border-color: rgba(16, 185, 129, 0.4) !important;
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-100 {
+  background-color: rgba(6, 95, 70, 0.36) !important;
+  border-color: rgba(52, 211, 153, 0.42) !important;
 }
 html.dark .text-emerald-950,
+html.dark .text-emerald-900,
 html.dark .text-emerald-800,
 html.dark .text-emerald-700 {
-  color: #6ee7b7 !important;
+  color: #a7f3d0 !important;
 }
 html.dark .bg-indigo-50\/60,
 html.dark .bg-indigo-50\/30,
 html.dark .bg-indigo-50\/20,
-html.dark .bg-indigo-50 {
-  background-color: rgba(49, 46, 129, 0.28) !important;
-  border-color: rgba(99, 102, 241, 0.4) !important;
+html.dark .bg-indigo-50,
+html.dark .bg-indigo-100 {
+  background-color: rgba(55, 48, 163, 0.36) !important;
+  border-color: rgba(129, 140, 248, 0.45) !important;
 }
 html.dark .text-indigo-950,
 html.dark .text-indigo-900,
 html.dark .text-indigo-800,
-html.dark .text-indigo-700 {
+html.dark .text-indigo-700,
+html.dark .text-indigo-600 {
   color: #c7d2fe !important;
 }
 html.dark .bg-blue-50,
-html.dark .bg-blue-50\/40 {
-  background-color: rgba(30, 58, 138, 0.3) !important;
-  border-color: rgba(59, 130, 246, 0.4) !important;
+html.dark .bg-blue-50\/40,
+html.dark .bg-blue-100,
+html.dark .bg-blue-100\/80 {
+  background-color: rgba(30, 64, 175, 0.38) !important;
+  border-color: rgba(96, 165, 250, 0.45) !important;
 }
+html.dark .bg-blue-200 {
+  background-color: rgba(37, 99, 235, 0.5) !important;
+  border-color: rgba(96, 165, 250, 0.6) !important;
+}
+html.dark .text-blue-950,
 html.dark .text-blue-900,
 html.dark .text-blue-800,
-html.dark .text-blue-700 {
-  color: #93c5fd !important;
+html.dark .text-blue-700,
+html.dark .text-blue-600 {
+  color: #bfdbfe !important;
 }
 html.dark .bg-purple-50\/40,
-html.dark .bg-purple-50 {
-  background-color: rgba(88, 28, 135, 0.28) !important;
-  border-color: rgba(168, 85, 247, 0.4) !important;
+html.dark .bg-purple-50,
+html.dark .bg-purple-100 {
+  background-color: rgba(107, 33, 168, 0.36) !important;
+  border-color: rgba(192, 132, 252, 0.45) !important;
 }
 html.dark .text-purple-800,
 html.dark .text-purple-700 {
-  color: #d8b4fe !important;
+  color: #e9d5ff !important;
+}
+html.dark .bg-rose-50,
+html.dark .bg-rose-100,
+html.dark .bg-red-50,
+html.dark .bg-red-100 {
+  background-color: rgba(159, 18, 57, 0.36) !important;
+  border-color: rgba(251, 113, 133, 0.45) !important;
+}
+html.dark .text-rose-900,
+html.dark .text-rose-800,
+html.dark .text-rose-700,
+html.dark .text-rose-600,
+html.dark .text-red-800,
+html.dark .text-red-700,
+html.dark .text-red-600 {
+  color: #fda4af !important;
+}
+html.dark .perspective-btn.bg-white {
+  background-color: #ffffff !important;
+  color: #1e1b4b !important;
 }
 html.dark .option-tile:hover {
   background-color: #1e293b;

@@ -278,6 +278,28 @@ class TestFrontendRendering(unittest.TestCase):
         self.assertNotIn("left: '\\\\[', right: '\\\\]'", fn_body, "Unescaped template-literal \\[ delimiter in print popup")
         self.assertNotIn("left: '\\\\(', right: '\\\\)'", fn_body, "Unescaped template-literal \\( delimiter in print popup")
 
+    def test_tailwind_cdn_has_no_cors_blocker_and_hidden_fallback(self):
+        html = INDEX_HTML.read_text(encoding="utf-8")
+        css = STYLE_CSS.read_text(encoding="utf-8")
+        tw_tags = re.findall(r"<script\b[^>]*cdn\.tailwindcss\.com[^>]*>", html, flags=re.IGNORECASE)
+        self.assertGreaterEqual(len(tw_tags), 1, "Expected Tailwind CDN script tag in public/index.html")
+        for tag in tw_tags:
+            self.assertNotIn(
+                "crossorigin",
+                tag.lower(),
+                f"cdn.tailwindcss.com sends no ACAO header; crossorigin blocks all Tailwind styles: {tag}",
+            )
+        self.assertRegex(
+            css,
+            r"(?m)^\s*\.hidden\s*\{\s*display\s*:\s*none\s*;",
+            "public/style.css must define baseline .hidden fallback",
+        )
+        self.assertNotRegex(
+            css,
+            r"(?m)^\s*\.hidden\s*\{[^}]*!important",
+            ".hidden fallback must NOT use !important or it breaks responsive Tailwind utilities (lg:flex, sm:inline)",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

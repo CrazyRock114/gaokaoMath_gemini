@@ -1101,6 +1101,7 @@
 
   function checkCdnHealth() {
     const missing = [];
+    if (typeof window.tailwind === 'undefined') missing.push('Tailwind CSS 样式引擎');
     if (typeof window.renderMathInElement === 'undefined') missing.push('KaTeX 公式引擎');
     if (typeof window.Chart === 'undefined') missing.push('Chart.js 图表库');
     if (missing.length > 0) {
@@ -4926,7 +4927,18 @@
         else if (ratio >= 0.56) tileStyle = 'bg-blue-200 border-blue-300 text-blue-950';
         else if (ratio >= 0.40) tileStyle = 'bg-blue-100 border-blue-200 text-blue-900';
 
-        const topCat = Array.isArray(p.top_categories) && p.top_categories[0] ? p.top_categories[0] : '';
+        const shortCatMap = {
+          '函数与导数': '函数导数',
+          '平面解析几何': '解析几何',
+          '三角函数与解三角形': '三角函数',
+          '立体几何与空间向量': '立体几何',
+          '概率与统计': '概率统计',
+          '平面向量与复数': '向量复数',
+          '集合与常用逻辑用语': '集合逻辑',
+          '初等代数与传统几何': '初等代数',
+        };
+        const topCatRaw = Array.isArray(p.top_categories) && p.top_categories[0] ? p.top_categories[0] : '';
+        const topCat = shortCatMap[topCatRaw] || topCatRaw;
         return `
           <button type="button" data-action="jump-province" data-province="${escapeAttr(p.province)}"
                   class="province-tile ${tileStyle} border rounded-xl p-2.5 text-left flex flex-col justify-between space-y-1">
@@ -4934,7 +4946,7 @@
               <span class="font-extrabold text-xs truncate">${escapeHtml(p.province)}</span>
               <span class="font-mono font-bold text-[11px] opacity-90">${cnt.toLocaleString()}题</span>
             </div>
-            <div class="text-[10px] opacity-80 truncate">${escapeHtml(p.year_span || '')}${topCat ? ' · ' + escapeHtml(topCat.slice(0, 4)) : ''}</div>
+            <div class="text-[10px] opacity-80 truncate">${escapeHtml(p.year_span || '')}${topCat ? ' · ' + escapeHtml(topCat) : ''}</div>
           </button>
         `;
       }).join('');
@@ -5074,8 +5086,8 @@
     if (tableBody && Array.isArray(data.core_pillars)) {
       tableBody.innerHTML = data.core_pillars.map(p => `
         <tr class="hover:bg-slate-50 transition-colors">
-          <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(p.category)}</td>
-          <td class="py-2.5 px-3 font-mono font-bold text-blue-600">${escapeHtml(p.avg_score)} 分</td>
+          <td class="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(p.category)}</td>
+          <td class="py-2.5 px-3 font-mono font-bold text-blue-600 whitespace-nowrap">${escapeHtml(p.avg_score)} 分</td>
           <td class="py-2.5 px-3 text-slate-600">${escapeHtml(p.frequency)}</td>
           <td class="py-2.5 px-3 text-slate-700">
             <ul class="list-disc list-inside space-y-0.5">
