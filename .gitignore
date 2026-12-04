@@ -7,8 +7,6 @@ __pycache__/
 .vercel
 .env*
 node_modules/
-package-lock.json
-package.json
 *.bak*
 data/
 

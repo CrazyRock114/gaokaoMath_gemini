@@ -1,0 +1,17 @@
+{
+  "name": "gaokao-math",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Gaokao Math Question Bank & Analysis Platform tooling",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "audit:katex": "node scripts/audit_katex.mjs",
+    "check:frontend": "node --check public/app.js"
+  },
+  "devDependencies": {
+    "katex": "0.16.11"
+  }
+}

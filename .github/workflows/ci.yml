@@ -1,0 +1,64 @@
+name: GaokaoMath CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Syntax, KaTeX Audit, Read-Only Test Suite & Clean Tree
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Compile all Python files with SyntaxWarning as error
+        run: |
+          python3 -c '
+          import pathlib, subprocess, sys
+          skip = {".git", "node_modules", "__pycache__", ".venv", "venv"}
+          files = [str(p) for p in sorted(pathlib.Path(".").rglob("*.py")) if not (set(p.parts) & skip)]
+          print(f"Checking {len(files)} Python files...")
+          subprocess.check_call([sys.executable, "-W", "error::SyntaxWarning", "-m", "py_compile", *files])
+          '
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check public/app.js
+          node --check scripts/audit_katex.mjs
+
+      - name: Install Node tooling & run KaTeX browser-pipeline audit
+        run: |
+          npm ci
+          node scripts/audit_katex.mjs --fail-on-warnings
+
+      - name: Run full read-only unittest suite
+        run: python3 -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Verify tests leave git working tree completely clean
+        run: |
+          STATUS="$(git status --porcelain)"
+          if [ -n "$STATUS" ]; then
+            echo "ERROR: Tests or audit mutated tracked/untracked files:"
+            echo "$STATUS"
+            exit 1
+          fi
+          echo "Working tree clean after full CI verification."

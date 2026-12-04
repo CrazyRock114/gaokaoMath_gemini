@@ -1,12 +1,175 @@
-# Gaokao: National Unified *Examination* for Admissions to General *Higher* Education Institutions
+# GaokaoMath: Panoramic Digital Question Bank & Analytics Platform for Chinese Gaokao Mathematics (1952–2026)
 
 <p align="center">
   <a href="README.md">简体中文</a> · <a href="README_EN.md">English</a> · <a href="README_JA.md">日本語</a>
 </p>
 
-*(Since 1991, books about the Gaokao published by the State Education Commission—the predecessor of the Ministry of Education—have consistently used this full official name.)*
+> 📚 **75-year span (1952–2026), 64 exam years, covering national exams and 32 provincial/national exam units**  
+> 🔢 **775 structured exam papers** (**734** Regular Gaokao + **41** Spring Gaokao) · **16,273 atomic questions** · **10 canonical knowledge domains** (`0` uncategorized items)  
+> ✅ **16,273 / 16,273 (100.00%) full step-by-step solutions** · **2,637 stem/option-illustrated questions + 219 solution-illustrated questions** (`4,667` figure assets; all `415,669` math segments verified with `katex@0.16.11` with `0` errors & `0` warnings)  
+> 🚀 **Zero third-party Python dependencies (stdlib-only)** · Full paper reader with interactive 120-min timed grading, multi-filter CJK substring explorer, zero-cost DB-driven Variant Studio, Pro Paper Composer, local Wrong-Question Notebook, and 75-year + 32-province analytics dashboard
 
-***(Everything below refers specifically to mathematics.)***
+---
+
+## 🌟 Core Features
+
+1. **Full Paper Reader & Interactive Timed Mock Quiz**:
+   - Browse all 775 papers (1952–2026) across 32 provinces and 6 tracks, switching seamlessly between **Student Exam Mode** and **Teacher Annotated Mode**.
+   - Built-in **120-minute mock-exam countdown timer**, clickable MCQ answering, **instant auto-grading** with score/accuracy breakdown, and one-click addition of missed items to the Wrong-Question Notebook.
+   - Multi-format export: **Print / PDF**, **XeLaTeX (`.tex`)**, and **clean Markdown (`.md`)**.
+2. **Multi-Dimensional Question Explorer & Substring Search**:
+   - Combine filters across year range, all 32 provinces, all 6 tracks (including `文理同卷`), **10 canonical math domains**, section/question type (including `单选题`, `多选题`, `填空题`, `解答题`, `选考`, `附加`), section-relative difficulty (`基础` 35.1% / `中档` 45.6% / `压轴` 19.3%), image presence, and 4 sort modes.
+   - Runtime keyword search executes escaped SQLite `LIKE` substring matching across `body`, `solution`, `answer`, `subtags_json`, and `paper_name` for 100% CJK & LaTeX symbol recall (while `gaokao_math.db` also includes the `unicode61` `questions_fts` FTS5 index, and `build_keyword_filter()` retains a `trigram` FTS5 branch); frontend uses math-delimiter-first escaping (`formatMathHtml()`) plus a strict HTML allowlist sanitizer (eliminating XSS and `<b`/`<p`/`<i` inequality corruption).
+3. **Curated Variant Studio (Question-Bank-Driven, `$0` Runtime Cost)**:
+   - All 16,273 questions carry tailored structured adaptation blueprints in `adaptation_json` (`adaptable_parameters`, `variation_strategies`, `core_invariants`).
+   - Ships with symbolically verified 4-dimension variants (parameter isomorphism, inverse inquiry, real-world modeling, advanced extension) for flagship recent New Gaokao mother problems, plus side-by-side comparison printing.
+   - *Honest positioning*: No live paid LLM API is called at runtime (`$0` runtime cost, zero LLM hallucination risk). For optional offline batch pre-generation or teacher BYOK architecture & token cost models, see [docs/LLM_ADAPTOR_COST_ANALYSIS.md](docs/LLM_ADAPTOR_COST_ANALYSIS.md).
+4. **Pro Paper Composer Engine (`gaokao_core/composer.py`)**:
+   - Shared by Web UI and CLI with **5 standardized presets**:
+     - **New Gaokao 19-Question Standard (`new_gaokao_standard`, 150 pts)**: defaults strictly to `track='新高考'` with complete answers/solutions, twin-deduplication, and exact `8×5 + 3×6 + 3×5 + 13+15+15+17+17 = 150` scoring.
+     - **High-Order Capstone Drill (`high_order_focus`)**: strictly `difficulty='压轴'`.
+     - **Historical Full Paper (`full_paper`)**: exact paper restoration by `paper_id` or year.
+     - **Timed Objective Sprint (`timed_objective`, 14 Qs / 73 pts / 40 min)**.
+     - **Topic Drill (`topic_drill`, 4–15 Qs)** by domain and difficulty.
+   - Supports HTML5 **drag-and-drop & up/down reordering**, inline per-question score editing with live 150-pt target tracking, one-click **"Swap Similar" (`/api/question/similar`)**, and **Print/PDF, XeLaTeX (`.tex`), and Markdown (`.md`)** export.
+5. **Personal Wrong-Question Notebook**:
+   - Persisted in browser `localStorage` with error-reason tags, personal notes, **JSON backup export/import**, and **one-click consolidation paper generation** straight into the Composer.
+6. **75-Year Longitudinal & 32-Province Analytics Dashboard**:
+   - Driven by zero-drift `analysis/gaokao_analysis_data.json`: interactive **1952–2026 knowledge-domain evolution chart (`year_trends`)**, **32-province exam-scale heatmap (`province_distribution`, click any province to inspect its papers)**, strictly `track='新高考'` core-pillar average score chart (`函数与导数` 27.1 > `平面解析几何` 26.0), category doughnut, and 6-province style radar.
+7. **Modern UX**:
+   - Single unified frontend in `public/`, responsive mobile navigation, system-aware **Dark Mode**, and shareable **URL hash deep links** (`#paper=...`, `#question=...`, `#tab=...`).
+
+---
+
+## 📄 Key Reports & Architecture Docs
+
+| Document | Description |
+| :--- | :--- |
+| [analysis/GAOKAO_MATH_COMPREHENSIVE_ANALYSIS.md](analysis/GAOKAO_MATH_COMPREHENSIVE_ANALYSIS.md) | 1952–2026 Gaokao Mathematics Comprehensive Analysis Whitepaper (100% SQL-generated from `gaokao_math.db`) |
+| [generated_paper_demo.md](generated_paper_demo.md) | Deterministic 19-question / 150-pt New Gaokao demo paper (`--seed 2026 --with-answers`, complete solutions & valid local figure links) |
+| [docs/FREE_HOSTING_CDN_SOLUTIONS.md](docs/FREE_HOSTING_CDN_SOLUTIONS.md) | Free hosting, image CDN & China-accessible architecture options (Vercel baseline diagnosis + 4 `$0` tiers: split assets repo, Cloudflare R2, SQLite WASM `sql.js-httpvfs`, domestic cloud) |
+| [docs/LLM_ADAPTOR_COST_ANALYSIS.md](docs/LLM_ADAPTOR_COST_ANALYSIS.md) | Question-bank vs LLM API adaptation architectures & detailed token/DAU cost models (incl. offline 3,000-variant batch pre-generation + SymPy verification) |
+
+---
+
+## 💻 Quick Start, CLI & Deployment
+
+### 1. Run Locally (Python 3.10+, Zero pip Dependencies)
+
+```bash
+# Binds 127.0.0.1 by default; specify port or let it pick the first available port from 8080
+python3 server.py --port 8088
+
+# Optional: expose on LAN
+python3 server.py --host 0.0.0.0 --port 8088
+
+# View all CLI flags
+python3 server.py --help
+```
+
+Open `http://127.0.0.1:8088` in your browser.
+
+### 2. Command-Line Interface (`scripts/gaokao_cli.py`)
+
+Shares `gaokao_core` with the web server across **6 subcommands**:
+
+```bash
+# Database overview stats
+python3 scripts/gaokao_cli.py stats
+
+# List papers with filters
+python3 scripts/gaokao_cli.py papers --year 2026 --track 新高考
+
+# View or export a full paper (text / md / json)
+python3 scripts/gaokao_cli.py paper P-2026-national_paper_1 --with-answers --format md
+
+# Multi-filter question search
+python3 scripts/gaokao_cli.py search --keyword 极值点偏移 --category 函数与导数 --limit 10
+
+# Inspect a single question by UID
+python3 scripts/gaokao_cli.py info GK-2026-national_paper_1-01
+
+# Compose a reproducible paper (5 presets, --seed, --with-answers, --format md|json)
+python3 scripts/gaokao_cli.py compose \
+  --preset new_gaokao_standard --seed 2026 --with-answers \
+  --output generated_paper_demo.md
+```
+
+### 3. Vercel Serverless Deployment
+
+Pre-configured for **Vercel Serverless Functions** (`api/index.py`, `vercel.json`, `.vercelignore`). Excluding PDFs, LaTeX sources, images, and build overrides keeps the deployment bundle at **~55.0 MB raw (~15.6 MB gzip)**, comfortably inside Vercel's 250 MB function limit. See [docs/FREE_HOSTING_CDN_SOLUTIONS.md](docs/FREE_HOSTING_CDN_SOLUTIONS.md) for zero-cost Cloudflare R2, SQLite WASM, and mainland-China acceleration upgrades.
+
+---
+
+## 🔌 REST API Reference
+
+All endpoints query SQLite strictly read-only (`?mode=ro&immutable=1`), support `HEAD` (RFC 9110 zero-body) and `OPTIONS` CORS preflight, and enforce bounded pagination (`limit <= 100`), a 64 KB POST body cap, ETag/304 caching on static JSONs, and clean JSON error responses:
+
+| Method & Endpoint | Purpose | Key Query / Body Parameters |
+| :--- | :--- | :--- |
+| `GET /api/health` | Health check & live DB counts | — |
+| `GET /api/stats` / `GET /api/analysis` | Synced 75-year analytics JSON (`ETag` / `304`) | `If-None-Match` header |
+| `GET /api/catalog` | Full paper catalog & dynamic filter metadata | `If-None-Match` header (`ETag` / `304`) |
+| `GET /api/papers` | List/paginate exam papers | `year`, `province`, `track`, `keyword`, `limit`, `offset` |
+| `GET /api/paper` (alias `/api/paper_detail`) | Full paper metadata & all questions | `paper_id` or `id` (e.g., `P-2026-national_paper_1`) |
+| `GET /api/questions` | Multi-filter & escaped `LIKE` substring search (`uid` triggers exact single-UID lookup) | `keyword`, `year`, `year_min`, `year_max`, `province`, `track`, `section`, `section_group`, `question_type`, `category`, `difficulty`, `has_image`, `paper_id`, `uid`, `sort`, `limit`, `offset` |
+| `GET /api/question` | Single question detail by UID | `uid` (e.g., `GK-2026-national_paper_1-01`) |
+| `GET /api/question/similar` (alias `/api/similar`) | Fetch a similar replacement question ("Swap") | `uid`, `exclude` (comma-separated or repeated UIDs), `seed` |
+| `POST /api/compose` | Smart paper composition (5 presets) | JSON: `preset`, `seed`, `year`, `paper_id`, `paper_name`, `province`, `category`, `difficulty`, `count`, `paper_title`, `allow_old_syllabus` |
+
+---
+
+## 🏗️ Repository Layout, Reproducible Build & CI
+
+```text
+GaokaoMath/
+├── gaokao_core/                  # Stdlib-only shared core (RO DB, serializer, repository, composer)
+├── api/index.py                  # Vercel API-only Serverless entry point
+├── server.py                     # Local multi-threaded read-only HTTP server
+├── public/                       # Single unified frontend (index.html, app.js, style.css)
+├── question_bank/
+│   ├── gaokao_math.db            # SQLite DB (54.2 MB, 5 indexes + FTS5 + 100% solutions)
+│   ├── catalog.json              # Paper catalog & complete filter metadata
+│   └── audit_labels/             # Curated category audit labels
+├── analysis/
+│   ├── gaokao_analysis_data.json # Zero-drift analytics JSON
+│   └── GAOKAO_MATH_COMPREHENSIVE_ANALYSIS.md  # SQL-generated whitepaper
+├── data_overrides/               # Declarative base + enrichment JSON overlays
+├── latex_source/                 # Paper .tex sources, 4,347 figures (img/) & 320 TikZ (img_repaint/)
+├── 普通高考/ & 春季高考/          # 777 archival official PDF papers (736 regular + 41 spring)
+├── scripts/
+│   ├── build_pipeline.py         # Authoritative 3-stage deterministic ETL rebuild
+│   ├── generate_analysis_report.py # Data-driven whitepaper generator
+│   ├── gaokao_cli.py             # CLI search & paper composition tool
+│   └── audit_katex.mjs           # Full-corpus katex@0.16.11 strict math validator
+├── tests/                        # Strictly read-only unittest suite
+├── docs/                         # Hosting/CDN & LLM Adaptor cost proposals
+└── .github/workflows/ci.yml      # GitHub Actions CI workflow
+```
+
+### Deterministic Rebuild & Testing
+
+```bash
+# Rebuild DB, catalog.json, and analytics JSON deterministically (supports --out-dir for dry-runs)
+python3 scripts/build_pipeline.py
+
+# Regenerate the comprehensive whitepaper with strict DB-vs-JSON drift check
+python3 scripts/generate_analysis_report.py --strict-json-check
+
+# Full read-only verification suite (matches .github/workflows/ci.yml)
+python3 -W error::SyntaxWarning -m py_compile server.py api/index.py gaokao_core/*.py scripts/*.py tests/*.py
+node --check public/app.js
+npm ci && node scripts/audit_katex.mjs --fail-on-warnings
+python3 -m unittest discover -s tests -p "test_*.py" -v
+```
+
+> **Archival PDF vs Structured DB Note**: The archive directories hold **777 official PDFs** (`736` Regular + `41` Spring), while `gaokao_math.db` indexes **775 structured papers** (`734` Regular + `41` Spring). The remaining 2 files (`普通高考/1994/1994旧科目组文.pdf` and `1994旧科目组理.pdf`) are pure image-scanned PDFs with zero embedded text; they are preserved as archival PDFs and documented transparently in `data_overrides/base/papers.json` rather than ingested via unverified OCR.
+
+---
+
+## 📜 Historical Reference: Gaokao — National Unified *Examination* for Admissions to General *Higher* Education Institutions (Mathematics)
+
+*(Since 1991, books about the Gaokao published by the State Education Commission—the predecessor of the Ministry of Education—have consistently used this full official name. Everything below refers specifically to mathematics and is preserved from the upstream historical archive.)*
 
 <details>
   <summary><b>1. History of Gaokao Reform</b></summary>
@@ -67,7 +230,7 @@
   - 1978–1984: National paper
   - 1985–1990: Shanghai paper, Guangdong paper, and national paper
   - 1991–1992: Shanghai paper, national paper, and the Hunan-Hainan-Yunnan paper
-  - 1993-1994: Shanghai paper and papers for the new and old subject groups
+  - 1993–1994: Shanghai paper and papers for the new and old subject groups
   - 1995–1998: Shanghai paper and national paper
   - 1999: Guangdong paper, Shanghai paper, and national paper
   - 2000: Guangdong paper, Shanghai paper, and new/old curriculum papers
@@ -100,8 +263,8 @@
 - **Old Curriculum paper**: When a New Curriculum paper existed, the other unified Gaokao questions, based on the 1986 curriculum standards
 - **New Curriculum Standards paper**: Unified Gaokao questions based on the 2003 curriculum standards
 - **New Gaokao paper**: Unified Gaokao questions based on the 2017 curriculum standards
-</details>
 
+</details>
 
 <details>
   <summary><b>3. Whether Liberal-Arts and Science Mathematics Papers Were Identical by Region and Year</b></summary>
@@ -133,7 +296,7 @@
 </details>
 
 <details>
-  <summary><b>4. Evolution of Curriculum Standards and Syllabi Since the Unified Gaokao System Was Established</b></summary>
+  <summary><b>4. Evolution of Curriculum Standards and Syllabi Since 1952</b></summary>
 
   1. 1952 *Secondary School Mathematics Teaching Syllabus* (draft; revised in 1954 and 1956)
   2. 1963 *Mathematics Teaching Syllabus for Full-Time Secondary Schools* (draft)
@@ -216,76 +379,32 @@
 </details>
 
 <details>
-  <summary><b>6. Notes on the Collection</b></summary>
+  <summary><b>6. Collection Inclusion Criteria & Known Missing Papers</b></summary>
 
-  <br>
-
-  **1. Inclusion Criteria for Papers**
-
-  - General undergraduate institutions could participate in admissions, and admission was not conducted directly by individual institutions
-  - All **general senior high school** students could participate
-  - One additional criterion for spring examinations: difficulty comparable to the **same year's** regular Gaokao
-
-  Accordingly, the collection excludes papers used solely for junior-college admissions in some years or provinces, papers for independent or joint admissions by universities, and the so-called ~~Spring Gaokao~~ papers used in recent years by Shandong, Guangdong, Tianjin, Fujian, and other provinces.
+  **1. Inclusion Criteria**
+  - General undergraduate institutions could participate in admissions (not direct single-institution recruitment)
+  - Open to all **general senior high school** students
+  - Spring Gaokao papers must have difficulty comparable to the **same year's** regular Gaokao (excluding vocational/junior-college exams)
 
   **2. Known Missing Papers**
+  - **Regular Gaokao**: remaining 1958 regional papers; 1977 Zhejiang preliminary paper; any unconfirmed 1977 regional sets
+  - **Spring Gaokao**: 2003 Anhui liberal-arts spring paper; 2002 Inner Mongolia spring paper
 
-  **Regular Gaokao**
-  - Remaining regions from 1958
-  - Zhejiang's 1977 preliminary paper (see Section 6.4)
-  - It is uncertain whether other regions independently set papers in 1977
-
-  **Spring Gaokao**
-  - 2003 Anhui liberal-arts spring paper (Inner Mongolia may have used the same paper)
-  - 2002 Inner Mongolia spring paper (may have been the same as Beijing's)
-
-  **3. Alternative Papers**
-
-  This repository does not include **alternative papers**, **whether or not they were ever used**. Note that the 2003 alternative paper was not used, and that the papers for the postponed-examination regions in 45 districts and cities of Sichuan in 2008 were not alternative papers. Alternative papers are also called **backup papers** and **付题** (“付” is the Second Simplified Chinese form of “副”).
-
-  **4. Preliminary Examination Papers**
-
-  This repository does not include preliminary examination papers, except those from 1977, because only in 1977 were both preliminary examinations and the Gaokao set by units at or below the provincial level. As for whether Heilongjiang's first-round examination, Jiangsu's preliminary examination, and Zhejiang's selection examination in 1977 count as preliminary examinations, this repository follows [this view](https://doi.org/10.13397/j.cnki.fef.2023.05.010).
+  **3. Alternative & Preliminary Papers**
+  - **Alternative (backup) papers** are excluded regardless of whether they were used (the 2008 Sichuan postponed-examination paper is not an alternative paper).
+  - Preliminary examination papers are excluded except for 1977 (following [this study](https://doi.org/10.13397/j.cnki.fef.2023.05.010)).
 
 </details>
 
-<details>
-  <summary><b>7. Feedback and Notes</b></summary>
+---
 
-  <br>
+## 🤝 Attribution, Upstream Projects & License
 
-  **1. Feedback**
-
-  - To contribute missing papers, contact [deekur114514@gmail.com](mailto:deekur114514@gmail.com). Sources must be accurate and reliable; the requirements may be relaxed appropriately when no other source exists
-  - The same contact applies to supplemental answers. Only test analyses or answers published or issued by the Ministry of Education or **provincial-level** education and examination authorities are accepted; answers for national papers from 2009 onward are not needed
-  - **If the material you provide contains your original work or your own compiled work, it will be deemed licensed under CC BY 4.0 when we accept it**
-  - For other matters, including corrections, please open an issue
-
-  **2. File Notes**
-
-  - All files are PDFs, with all metadata and watermarks removed
-  - A small number of files were converted from DOCX and may have incomplete formula rendering; this will be fixed later
-  - File naming format: (Spring)+year+paper type+(liberal arts/science)+(preliminary examination)+(applicable province).pdf
-  - Bulk download instructions: Code → Download ZIP; see the image below
-  ![Bulk download instructions](https://files.seeusercontent.com/2026/04/08/v3jX/1000085612.jpg)
-
-  **3. Copyright Notice**
-
-  - Examination questions come from publicly available online and published sources; copyright belongs to the examination setters or publishers.
-  - Typesetting is based on public editions. This repository only compiles and organizes the materials and adds necessary annotations.
-  - This repository reserves rights only to its method of compilation, directory structure, naming rules, and explanatory content.
-  - This repository is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Reuse must include a link to the original repository, must not remove the License, and must identify any modifications.
-
-</details>
-
-<details>
-  <summary><b>8. Further Reading</b></summary>
-
-  - If you are interested in the policy evolution and historical background of the Gaokao, feel free to check out my other project:
-  [**gaokao-system**](https://github.com/deekur/gaokao-system)
-  
-  - Additionally, there is a community project that uses LaTeX to retype and compile the data from this repository, providing both the generated PDFs and the source code:
-[**DxAThing/Gaokao-Math-Problems-Compilation**](https://github.com/DxAThing/Gaokao-Math-Problems-Compilation)
-</details>
-
-**Last updated: September 28, 2026. The latest version prevails; historical versions are for reference only.**
+- **This Repository**: `CrazyRock114/gaokaoMath_gemini` — builds the structured SQLite question bank, deterministic 3-stage ETL pipeline, 100% solution backfill, Web reader/quiz/composer/analytics platform, CLI, and CI suite on top of open community archives.
+- **Upstream Credits**:
+  - Historical PDF exam archive (`普通高考/`, `春季高考/`) and Gaokao reform chronicle originate from upstream archive maintainer `deekur` (see also [deekur/gaokao-system](https://github.com/deekur/gaokao-system)).
+  - Structured LaTeX transcriptions and redrawn TikZ figures (`latex_source/`) originate from [DxAThing/Gaokao-Math-Problems-Compilation](https://github.com/DxAThing/Gaokao-Math-Problems-Compilation).
+- **Contributions & Errata**: Please submit errata, solution improvements, or bug reports via **GitHub Issues / Pull Requests** on this repository (archival PDF naming convention: `(Spring)+year+paper_type+(track)+(prelim)+(province).pdf`).
+- **Copyright & Licensing**:
+  - Original exam questions come from publicly available publications and examination authorities; copyright of original exam items remains with their respective setters/publishers.
+  - Archive compilations and derivative dataset/documentation artifacts in this repository are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (see [LICENSE](LICENSE)). Reuse must retain attribution links to this repository and upstream sources, preserve the license notice, and indicate modifications.

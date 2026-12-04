@@ -1,51 +1,187 @@
-# 高考数学全景数字化题库与全维度分析系统 (1952–2026)
+# 中国高考数学真题全景数字化题库与全维度分析系统（1952–2026）
 
 <p align="center">
   <a href="README.md">简体中文</a> · <a href="README_EN.md">English</a> · <a href="README_JA.md">日本語</a>
 </p>
 
-> 📚 **收录 1952 至 2026 年共 75 年全历史高考数学真题**  
-> 🔢 **775 套完整真题试卷 · 16,273 道精细化拆解题目 · 15,758 份官方与名师解答 (96.8%) · 3,204 张原版高清矢量/重绘题图**  
-> 🚀 **集成全真试卷真题汇编、智能题库多维检索、AI变式智能改编、一键智能智能组卷、历年演变宏观大数据分析与全景大屏**
+> 📚 **覆盖 1952–2026 年跨度 75 年、共 64 个实考年份、全国及 32 个省市命题单位**  
+> 🔢 **775 套结构化真题试卷**（普通高考 **734** 套 + 春季高考 **41** 套）· **16,273 道原子化拆解试题** · **10 大标准一级知识域**（`0` 残留未归类综合题）  
+> ✅ **16,273 / 16,273（100.00%）完整分步解析** · **2,637 道含题干/选项配图试题 + 219 道含解析配图试题**（`4,667` 个图形资产，全部 `415,669` 处公式通过 `katex@0.16.11` 零错误零警告校验）  
+> 🚀 **零第三方 Python 依赖（纯标准库）** · 集成整卷阅读与 120 分钟模考判分、多维子串题库检索、题库参数驱动的精编母题变式工坊、专业拖拽智能组卷台、个人错题本、75 年演进与 32 省市考情看板
 
 ---
 
-### 🌟 核心功能系统
+## 🌟 核心功能全景
 
-1. **一套卷·历年真题完整阅读与导出**：
-   - 覆盖 1952–2026 年全国各省全部文理科及新高考卷。
-   - 智能快速年份与省份筛选矩阵，支持逐题查看分值、解析、标签并支持整卷 LaTeX/Markdown 复制与打印。
-2. **多维图文题库检索**：
-   - 支持跨越 75 年多维度组合筛选（年份区间、省份、文理分科、题型、13大知识领域、难度分级、是否有图）。
-   - 严格消除所有 LaTeX 私有宏与破损符号，公式由 KaTeX 原生极致渲染，表格原生响应式展示。
-3. **AI智能改编与变式生成**：
-   - 每道题目均配备针对性的数字化改编方案（数值变式、条件逆转、高阶拓展）。
-   - 支持教师与学生一键生成改编练习题与解答。
-4. **智能组卷与试卷生成引擎**：
-   - 内置“新高考标准预测卷（19题150分）”、“压轴大题专题突破”、“随机抽样全景卷”等模板。
-   - 支持自由组卷、动态分值核算与试题卡片实时重排，一键导出标准试卷及配套参考答案。
-5. **高考数学 75 年演变宏观大数据分析**：
-   - 知识领域演进图谱、难度与题型历史变迁、分省试卷规模热力图全景呈现。
+1. **全真试卷阅读器与交互式在线模考（Paper Reader & Quiz）**：
+   - 覆盖 1952–2026 年全量 775 套试卷（6 种科类、32 个命题单位），支持**学生答卷模式**与**教师详析讲义模式**一键切换。
+   - 内置**120 分钟全真模考倒计时器**、客观题交互勾选与**一键交卷自动判分**，错题可一键收入个人错题本。
+   - 支持**打印 / 导出 PDF**、**XeLaTeX 源文件（`.tex`）** 与 **纯净 Markdown（`.md`）** 导出。
+2. **多维图文题库检索引擎（Question Explorer）**：
+   - 支持按年份区间、全部 32 省市、6 种科类（含`文理同卷`）、**10 大规范一级知识域**、题型/分节（含`单选题`/`多选题`/`填空题`/`解答题`/`选考`/`附加`）、分节相对校准难度（基础 35.1% / 中档 45.6% / 压轴 19.3%）、是否有图及 4 种排序方式组合筛选。
+   - 运行时关键词检索采用转义 SQLite `LIKE` 子串匹配（覆盖题干、解析、答案、二级标签与试卷名），以保证中文数学词组与 LaTeX 符号 100% 召回（同时数据库中内置 `unicode61` 分词的 `questions_fts` FTS5 索引，并预留 `trigram` FTS5 自动切换分支）；前端采用数学边界优先转义的 `formatMathHtml()` 与严格 HTML 白名单净化器，彻底杜绝 XSS 及 `<b`/`<p`/`<i` 数学不等式截断。
+3. **精编母题变式工坊（基于题库结构化参数，`$0` 运行成本）**：
+   - 全库 16,273 道试题均配备面向具体数学对象的结构化改编蓝图 `adaptation_json`（可调参数 `adaptable_parameters`、改编策略 `variation_strategies`、核心不变量 `core_invariants`）。
+   - 内置经符号核验的近年新高考核心母题四维成品变式（同构参数变式 / 逆向探究 / 情境建模 / 高阶拓展），支持母题与变式并排对照打印。
+   - *说明*：当前系统不在线调用任何付费大模型 API，零运行费用、零幻觉风险；如需了解离线批量预生成变式库或教师端 BYOK 扩展架构与精细成本测算，请参阅 [docs/LLM_ADAPTOR_COST_ANALYSIS.md](docs/LLM_ADAPTOR_COST_ANALYSIS.md)。
+4. **专业级智能组卷引擎（Pro Paper Composer）**：
+   - Web 端与 CLI 共用统一引擎 `gaokao_core/composer.py`，内置 **5 大标准模板**：
+     - **新高考 19 题标准模拟卷（150 分）**（默认严格筛选 `track='新高考'` 且自动去重文理姊妹题，`8×5 + 3×6 + 3×5 + 13+15+15+17+17 = 150`）
+     - **高频压轴大题专题突破卷**（严格锁定 `difficulty='压轴'`）
+     - **历年真题原卷精准还原**（按 `paper_id` 或年份还原真实卷名与全卷）
+     - **小题限时训练卷（14 题 / 73 分 / 40 分钟）**
+     - **微专题突破卷**（按指定知识域与难度生成 4–15 题）
+   - 支持试题卡片 **拖拽 / 上下重排**、单题分值在线微调与 150 分实时核算、同考点一键 **“换一题”**（`/api/question/similar`），并支持 **打印/PDF、XeLaTeX (`.tex`)、Markdown (`.md`)** 多端导出。
+5. **个人错题本与收藏夹（Wrong-Question Notebook）**：
+   - 本地浏览器 `localStorage` 持久化保存，支持错因标签（`概念不清`/`计算失误`/`审题偏差`/`思路受阻`）、个人批注、**JSON 导出/导入备份**，以及**一键生成错题巩固卷**直达组卷台。
+6. **75 年历年演进与 32 省市考情宏观看板（Analytics Dashboard）**：
+   - 全量消费与数据库零漂移同步的 `analysis/gaokao_analysis_data.json`，呈现 **1952–2026 核心知识域历年演进趋势图（`year_trends`）**、**全国 32 省市试卷规模交互热力看板（`province_distribution`，点击直达对应省份真题）**、严格限定 `track='新高考'` 的核心支柱均分排行（函数与导数 27.1 分 > 平面解析几何 26.0 分）、学科占比环形图与 6 省命题风格雷达图。
+7. **现代化体验增强**：
+   - 统一收敛至单一前端目录 `public/`，支持移动端响应式导航、跟随系统/手动切换的**深色模式（Dark Mode）**，以及可分享的 **URL Hash 深度链接**（`#paper=...`、`#question=...`、`#tab=...`）。
 
 ---
 
-### 💻 本地运行与部署
+## 📄 专题文档与交付成果
+
+| 文档 | 内容说明 |
+| :--- | :--- |
+| [analysis/GAOKAO_MATH_COMPREHENSIVE_ANALYSIS.md](analysis/GAOKAO_MATH_COMPREHENSIVE_ANALYSIS.md) | 1952–2026 中国高考数学真题全景数据分析与命题演进白皮书（100% 由 SQLite 数据库驱动生成） |
+| [generated_paper_demo.md](generated_paper_demo.md) | 2026 新高考 19 题 / 150 分全真模拟标准卷样例（由 CLI `--seed 2026 --with-answers` 确定性生成，含完整答案解析与有效配图） |
+| [docs/FREE_HOSTING_CDN_SOLUTIONS.md](docs/FREE_HOSTING_CDN_SOLUTIONS.md) | 免费部署、图床 CDN 与中国大陆可达架构方案（基线剖析 + 4 套 `$0` 演进方案：轻量图仓/Cloudflare R2/SQLite WASM/国内云） |
+| [docs/LLM_ADAPTOR_COST_ANALYSIS.md](docs/LLM_ADAPTOR_COST_ANALYSIS.md) | 试题改编模块技术与成本分析（基于题库 `$0` 基线 vs BYOK vs 离线预生成缓存 + SymPy 验算的精细 Token 成本模型） |
+
+---
+
+## 💻 快速启动、CLI 与部署
+
+### 1. 本地运行 Web 平台（仅需 Python 3.10+，零 pip 依赖）
 
 ```bash
-# 启动本地完整题库与 Web 服务
-python3 server.py 8088
+# 默认绑定 127.0.0.1，自动选取可用端口（8080 起）或指定端口
+python3 server.py --port 8088
 
-# 访问本地平台
-open http://localhost:8088
+# 如需局域网访问可显式指定 --host 0.0.0.0
+python3 server.py --host 0.0.0.0 --port 8088
+
+# 查看全部启动参数
+python3 server.py --help
 ```
 
-本项目已完美适配 **Vercel Serverless Functions**，支持一键无服务器秒级全球部署。
+访问 `http://127.0.0.1:8088` 即可使用完整题库、组卷台、变式工坊、错题本与数据分析看板。
+
+### 2. 命令行工具（`scripts/gaokao_cli.py`）
+
+CLI 与 Web 端共享同一套 `gaokao_core` 查询与组卷引擎，提供 **6 个子命令**：
+
+```bash
+# 查看数据库全景统计
+python3 scripts/gaokao_cli.py stats
+
+# 按年份/省份/科类列出试卷
+python3 scripts/gaokao_cli.py papers --year 2026 --track 新高考
+
+# 查看或导出指定整卷（支持 text / md / json）
+python3 scripts/gaokao_cli.py paper P-2026-national_paper_1 --with-answers --format md
+
+# 多维检索试题（支持关键词子串、知识域、难度、题型、是否有图、排序）
+python3 scripts/gaokao_cli.py search --keyword 极值点偏移 --category 函数与导数 --limit 10
+
+# 按 UID 查看单题详情
+python3 scripts/gaokao_cli.py info GK-2026-national_paper_1-01
+
+# 智能组卷并导出（支持 5 种 preset、--seed 复现、--with-answers、--format md|json）
+python3 scripts/gaokao_cli.py compose \
+  --preset new_gaokao_standard --seed 2026 --with-answers \
+  --output generated_paper_demo.md
+```
+
+### 3. Vercel Serverless 部署与国内加速方案
+
+当前项目开箱适配 **Vercel Serverless Functions**（入口 `api/index.py`，路由 `vercel.json`，`.vercelignore` 排除 PDF/源码/图片/`data_overrides/`，部署包未压缩约 55.0 MB、`gzip` 约 15.6 MB，远低于 250 MB 上限）。  
+如需突破 jsDelivr 50 MB 仓库限制、消除国内 CDN 抖动或演进至 Cloudflare R2 / 纯静态 SQLite WASM，请直接查阅 [docs/FREE_HOSTING_CDN_SOLUTIONS.md](docs/FREE_HOSTING_CDN_SOLUTIONS.md)。
 
 ---
 
-*（自1991年起，国家教委——教育部的前身——出版的高考相关书籍统一使用此全称）*
+## 🔌 REST API 接口一览
 
- ***（以下均特指数学科目）***
+所有 API 均以只读方式查询 SQLite（`?mode=ro&immutable=1`），全面支持 `HEAD`（RFC 9110 零响应体）与 `OPTIONS` CORS 预检，内置参数边界校验（`limit <= 100`、POST 请求体 `<= 64 KB`）、ETag/304 缓存与规范 JSON 错误响应：
+
+| 方法与路径 | 说明 | 主要查询 / 请求参数 |
+| :--- | :--- | :--- |
+| `GET /api/health` | 健康检查与实时题库规模 | — |
+| `GET /api/stats` / `GET /api/analysis` | 75 年宏观分析统计 JSON（支持 `ETag` / `304`） | 请求头 `If-None-Match` |
+| `GET /api/catalog` | 完整试卷目录与动态筛选元数据（32 省/6 科类/10 知识域/题型） | 请求头 `If-None-Match`（支持 `ETag` / `304`） |
+| `GET /api/papers` | 试卷列表检索与分页 | `year`, `province`, `track`, `keyword`, `limit`, `offset` |
+| `GET /api/paper`（别名 `/api/paper_detail`） | 获取单套试卷详情与全部试题 | `paper_id` 或 `id`（如 `P-2026-national_paper_1`） |
+| `GET /api/questions` | 多维试题检索（转义 `LIKE` 子串 + 过滤 + 排序；`uid` 传入时执行单题精确查找） | `keyword`, `year`, `year_min`, `year_max`, `province`, `track`, `section`, `section_group`, `question_type`, `category`, `difficulty`, `has_image`, `paper_id`, `uid`, `sort`, `limit`, `offset` |
+| `GET /api/question` | 按 UID 获取单题完整结构化数据 | `uid`（如 `GK-2026-national_paper_1-01`） |
+| `GET /api/question/similar`（别名 `/api/similar`） | 同考点/同题型智能“换一题” | `uid`, `exclude`（逗号分隔或重复参数）, `seed` |
+| `POST /api/compose` | 五大模板智能组卷引擎 | JSON: `preset`, `seed`, `year`, `paper_id`, `paper_name`, `province`, `category`, `difficulty`, `count`, `paper_title`, `allow_old_syllabus` |
+
+---
+
+## 🏗️ 目录结构、数据重建与自动化测试
+
+```text
+GaokaoMath/
+├── gaokao_core/                  # 纯标准库核心引擎（只读 DB、序列化、仓储检索、5 模板组卷）
+├── api/index.py                  # Vercel API-only Serverless 入口
+├── server.py                     # 本地多线程只读 HTTP 服务（支持 --host / --port）
+├── public/                       # 统一单前端（index.html, app.js, style.css）
+├── question_bank/
+│   ├── gaokao_math.db            # SQLite 题库（54.2 MB，含 5 索引 + FTS5 + 100% 详析）
+│   ├── catalog.json              # 目录与完整筛选元数据
+│   └── audit_labels/             # 历史人工审校分类标签
+├── analysis/
+│   ├── gaokao_analysis_data.json # 与 DB 零漂移同步的统计分析 JSON
+│   └── GAOKAO_MATH_COMPREHENSIVE_ANALYSIS.md  # 数据驱动生成的 75 年分析白皮书
+├── data_overrides/               # 声明式三阶段数据覆写（base/ + enrichment/）
+├── latex_source/                 # 历年试卷 LaTeX 源码、4,347 原图 (img/) 与 320 TikZ (img_repaint/)
+├── 普通高考/ & 春季高考/          # 777 份官方 PDF 原卷档案（736 普通高考 + 41 春季高考）
+├── scripts/
+│   ├── build_pipeline.py         # 权威三阶段确定性 ETL 重建流水线
+│   ├── generate_analysis_report.py # 数据驱动白皮书生成器
+│   ├── gaokao_cli.py             # 命令行题库检索与组卷工具
+│   └── audit_katex.mjs           # 全库 415k+ 数学公式 katex@0.16.11 严格校验脚本
+├── tests/                        # 纯只读自动化单元测试套件（安全/API/数据完整性/前端/组卷/可复现性）
+├── docs/                         # 架构专题方案（免费托管 CDN 与 LLM 改编成本测算）
+└── .github/workflows/ci.yml      # GitHub Actions 持续集成工作流
+```
+
+### 确定性数据重建与白皮书生成
+
+```bash
+# 1. 从 latex_source/ + data_overrides/ 确定性三阶段重建 DB、catalog.json 与分析 JSON
+#    （支持 --out-dir /tmp/test_build 无副作用演练）
+python3 scripts/build_pipeline.py
+
+# 2. 基于最新数据库重新生成分析白皮书并严格校验 JSON 零漂移
+python3 scripts/generate_analysis_report.py --strict-json-check
+```
+
+### 运行完整测试与 CI 质量门禁（严格只读，零文件污染）
+
+```bash
+# Python 零 SyntaxWarning 编译检查
+python3 -W error::SyntaxWarning -m py_compile server.py api/index.py gaokao_core/*.py scripts/*.py tests/*.py
+
+# 前端 JS 语法检查
+node --check public/app.js
+
+# 全库 415,669 处公式 KaTeX 0.16.11 严格渲染与字体警告检查
+npm ci && node scripts/audit_katex.mjs --fail-on-warnings
+
+# 运行全部只读单元测试套件
+python3 -m unittest discover -s tests -p "test_*.py" -v
+```
+
+> **关于 PDF 档案与结构化库数量差异的透明说明**：仓库 `普通高考/`（736 份）+ `春季高考/`（41 份）共收录 **777 份官方 PDF 原卷**；结构化数据库当前收录 **775 套试卷**（734 普通高考 + 41 春季高考）。差额 2 份为 `普通高考/1994/1994旧科目组文.pdf` 与 `1994旧科目组理.pdf`——经核查该两份档案为纯扫描图片型 PDF（无内嵌文本层），为贯彻“绝不引入未经核验的 OCR 错漏文本”原则，暂作为原卷档案完整保留并在 `data_overrides/base/papers.json` 中透明登记。
+
+---
+
+## 📜 历史档案背景资料：普通高等学校招生全国统一考试（数学）
+
+*（自 1991 年起，国家教委——教育部的前身——出版的高考相关书籍统一使用“普通高等学校招生全国统一考试”这一全称；以下历史梳理均特指数学科目，承袭自上游档案项目并经核校整理。）*
 
 <details>
   <summary><b>1. 高考改革史</b></summary>
@@ -131,7 +267,7 @@ open http://localhost:8088
   - 2024：天津卷，北京卷，上海卷，全国卷，新高考12卷
   - 2025-2026：天津卷，北京卷，上海卷，全国12卷
 
-***名词解释：***
+***名词解释（为保持标准统一，以下称呼可能与主流习惯或《试题分析》略有不同）：***
 - **全国卷**：存在两套课程标准时，年份较早的对应的*统一*高考试题，只存在一套时，指*统一*高考试题
 - **新课程卷/大纲卷**：依照1996版课标（大纲）命制的统一高考试题  
   - 2000-2004 相对旧课程叫新课程卷  
@@ -255,76 +391,34 @@ open http://localhost:8088
 </details>
 
 <details>
-  <summary><b>6. 内容说明</b></summary>
-
-  <br>
+  <summary><b>6. 试卷收录标准与已知缺失</b></summary>
 
   **1. 试卷收录标准**
-
-  - 普通本科院校可参与招生且非院校直接招生 
+  - 普通本科院校可参与招生且非院校直接招生
   - **普通高中**学生均可参加
   - 春季高考加一条：难度与**当年**普通高考相当
 
-  据此，部分年份、省份的大专招生专用试卷，大学单独、联合招生试卷，近年山东，广东，天津，福建等省所谓~~春季高考~~试卷不收录
+  据此，部分年份、省份的大专招生专用试卷，大学单独、联合招生试卷，近年山东、广东、天津、福建等省所谓~~春季高考~~试卷不收录。
 
   **2. 已知缺失试题**
+  - **普通高考**：1958 剩余地区；1977 浙江预选试题；1977 不确定是否还有地区独立命题
+  - **春季高考**：春季 2003 安徽文（内蒙古可能同卷）；春季 2002 内蒙古（可能与北京同卷）
 
-  **普通高考**
-  - 1958剩余地区
-  - 1977浙江预选试题（见6.4）
-  - 1977不确定是否还有地区独立命题
-
-  **春季高考**
-  - 春季2003安徽文（内蒙古可能同卷）
-  - 春季2002内蒙古（可能与北京同卷）
-
-  **3. 关于副题**
-
-  本仓库不收录**副题**，**无论是否启用过**，值得注意的是，2003未启用副题，2008四川45区、市的延考区卷不是副题，副题又叫**备用卷**、**付题**（“付”为“副”的二简字）
-
-  **4. 关于预考题**
-
-  本仓库不收录预考试题，但1977除外，因为只有1977预考和高考均由省级及以下单位命题；关于1977的黑龙江初试，江苏初考，浙江预选是否算作预考，这里采用[此观点](https://doi.org/10.13397/j.cnki.fef.2023.05.010)
+  **3. 关于副题与预考题**
+  - 本仓库不收录**副题**（备用卷/付题），无论是否启用过（2008 四川 45 区市延考区卷非副题）。
+  - 除 1977 年外不收录预考试题（1977 黑龙江初试、江苏初考、浙江预选界定采用[此观点](https://doi.org/10.13397/j.cnki.fef.2023.05.010)）。
 
 </details>
 
-<details>
-  <summary><b>7. 反馈与说明</b></summary>
+---
 
-  <br>
+## 🤝 致谢、上游来源与许可协议
 
-  **1. 反馈：**
-
-  - 补充试题请联系 [deekur114514@gmail.com](mailto:deekur114514@gmail.com)，需确保试题来源无误并可靠，在没有其他来源的情况下可适当放宽条件
-  - 补充答案同上，只接收教育部或**省级**教育考试单位出版、印发的试题分析或答案，2009及以后的全国卷不需要
-  - **如您所提供的内容包含您的原创或整理汇编成果，我方接收之时即视为您已同意采用CC BY 4.0协议进行授权**
-  - 其他问题（包括勘误）请提issues
-
-  **2. 文件说明：**
-
-  - 全部文件格式均为pdf，已移除所有元数据和水印
-  - 小部分文件为docx转换而来，可能会有公式显示不完整的情况，后续会修复
-  - 文件命名方式：(春季)+年份+卷种（+文理）（+初试）+(适用省份).pdf
-  - 批量下载教程：Code→Download ZIP，详见下图
-  ![批量下载教程](https://files.seeusercontent.com/2026/04/08/v3jX/1000085612.jpg)
-
-  **3. 版权声明**
-
-  - 试题来源于网络公开资料与已出版资料，版权归命题方或出版方所有。
-  - 排版基于公开版本，本仓库仅进行汇编整理与必要的注释说明。
-  - 本仓库仅对整理方式、目录结构、命名规则及说明性内容保留权利。
-  - 本仓库采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可协议，转载时须提供指向原始仓库的链接，且不得删除License，如有修改须注明。
-
-</details>
-
-<details>
-  <summary><b>8. 延伸阅读</b></summary>
-
-  - 如果你对高考的政策演变与历史背景感兴趣，欢迎关注我的另一个项目：
-  [**gaokao-system**](https://github.com/deekur/gaokao-system)
-  
-  - 此外，社区中也有基于本仓库数据使用latex重排整合的文件，并提供源码：
-[**DxAThing/Gaokao-Math-Problems-Compilation**](https://github.com/DxAThing/Gaokao-Math-Problems-Compilation)
-</details>
-
-**最后更新时间：2026年9月28日，以最新版本为准，历史版本仅供参考**
+- **本项目仓库**：`CrazyRock114/gaokaoMath_gemini`（在开源真题与 LaTeX 重排档案基础上，衍生构建结构化 SQLite 题库、三阶段确定性 ETL、全量解析补全、Web 刷题/组卷/分析系统与自动化测试套件）。
+- **上游原卷与社区致谢**：
+  - 历年官方 PDF 原卷档案（`普通高考/`、`春季高考/`）与高考改革史整理源自上游项目 `deekur`（延伸阅读：[deekur/gaokao-system](https://github.com/deekur/gaokao-system)）。
+  - 历年 LaTeX 重排源码与重绘图形（`latex_source/`）源自社区项目 [DxAThing/Gaokao-Math-Problems-Compilation](https://github.com/DxAThing/Gaokao-Math-Problems-Compilation)。
+- **反馈与纠错**：如发现真题勘误、答案解析改进或系统 Bug，欢迎直接在本仓库提交 **GitHub Issue / Pull Request**（PDF 原卷命名规范：`(春季)+年份+卷种(+文理)(+初试)+(适用省份).pdf`）。
+- **许可与版权声明**：
+  - 历年高考试题原题版权归各级教育考试命题方或出版方所有；本仓库仅对汇编整理、结构化数据库、解析补全与工程系统进行开源共享。
+  - 档案数据与衍生汇编内容遵循根目录下 [LICENSE](LICENSE)（**[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)**）许可协议：转载或二次开发须保留指向本仓库及上游来源的署名链接，不得删除 License，并对修改处予以注明。
