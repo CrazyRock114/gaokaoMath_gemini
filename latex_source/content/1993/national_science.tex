@@ -341,26 +341,29 @@ B
 \end{solution}
 
 \begin{problem}
-设 \(a\)，\(b\)，\(c\) 都是正数，且 \(3a = 4b = 6c\)，那么（\quad）
+设 \(a\)，\(b\)，\(c\) 都是正数，且 \(3^a = 4^b = 6^c\)，那么（\quad）
 
 \choices
     {\(\frac{1}{c} = \frac{1}{a} + \frac{1}{b}\)}
-    {\(\frac{2}{c} = \frac{2}{a} +\frac{1}{b}\)}
-    {\(\frac{1}{c} = \frac{2}{a} +\frac{2}{b}\)}
-    {\(\frac{2}{c} = \frac{1}{a} +\frac{2}{b}\)}
+    {\(\frac{2}{c} = \frac{2}{a} + \frac{1}{b}\)}
+    {\(\frac{1}{c} = \frac{2}{a} + \frac{2}{b}\)}
+    {\(\frac{2}{c} = \frac{1}{a} + \frac{2}{b}\)}
 \end{problem}
 
 \begin{answer}
-无正确选项
+B
 \end{answer}
 
 \begin{solution}
-令 \(3a=4b=6c=k\)，其中 \(k>0\)，则
-\(a=\frac{k}{3}\)，\(b=\frac{k}{4}\)，\(c=\frac{k}{6}\)，从而
-\(\frac{1}{a}=\frac{3}{k}\)，\(\frac{1}{b}=\frac{4}{k}\)，\(\frac{1}{c}=\frac{6}{k}\).
-逐项检验可得：选项 A 的左右两边分别为 \(\frac{6}{k}\) 和 \(\frac{7}{k}\)；选项 B 的左右两边分别为 \(\frac{12}{k}\) 和 \(\frac{10}{k}\)；选项 C 的左右两边分别为 \(\frac{6}{k}\) 和 \(\frac{14}{k}\)；选项 D 的左右两边分别为 \(\frac{12}{k}\) 和 \(\frac{11}{k}\).
-
-因此，按原题面，四个选项均不成立，题目没有可选的正确答案.
+设 \(3^a = 4^b = 6^c = k\). 因为 \(a\)，\(b\)，\(c\) 均为正数，所以 \(k > 1\)，且 \(\lg k > 0\). 取常用对数得
+\[
+a = \frac{\lg k}{\lg 3}, \quad b = \frac{\lg k}{\lg 4} = \frac{\lg k}{2\lg 2}, \quad c = \frac{\lg k}{\lg 6} = \frac{\lg k}{\lg 2 + \lg 3}
+\]
+于是 \(\frac{1}{a} = \frac{\lg 3}{\lg k}\)，\(\frac{1}{b} = \frac{2\lg 2}{\lg k}\)，\(\frac{1}{c} = \frac{\lg 2 + \lg 3}{\lg k}\). 因此
+\[
+\frac{2}{c} = \frac{2\lg 2 + 2\lg 3}{\lg k} = \frac{2\lg 3}{\lg k} + \frac{2\lg 2}{\lg k} = \frac{2}{a} + \frac{1}{b}
+\]
+故选 B.
 \end{solution}
 
 \begin{problem}

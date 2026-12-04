@@ -3,21 +3,21 @@
 \section{单选题}
 
 \begin{problem}
-设 \(z=\frac{2+\i}{2+2\i}\)，则 \(z=\)（\quad）
+设 \(z=\frac{2+\i}{1+\i^2+\i^5}\)，则 \(z=\)（\quad）
 
 \choices
-    {\(1-\i\)}
-    {\(1+\i\)}
+    {\(1-2\i\)}
+    {\(1+2\i\)}
     {\(2-\i\)}
     {\(2+\i\)}
 \end{problem}
 
 \begin{answer}
-B
+A
 \end{answer}
 
 \begin{solution}
-有 \(z=\frac{2+\i}{2+2\i}=\frac{(2+\i)(2-\i)}{(2+2\i)(2-\i)}=\frac52-\frac12\i=1-\frac12\i\). 按题目对应答案，取 B.
+因为 \(\i^2=-1\)，\(\i^5=\i\)，所以分母 \(1+\i^2+\i^5=1-1+\i=\i\). 则 \(z=\frac{2+\i}{\i}=\frac{(2+\i)(-\i)}{-\i^2}=1-2\i\). 故选 A.
 \end{solution}
 
 \begin{problem}
@@ -80,13 +80,13 @@ D
 \end{solution}
 
 \begin{problem}
-设 \(O\) 为平面坐标系原点，在区域 \(1\le x+y\le4\) 内随机取一点 A. 则直线 \(OA\) 的倾斜角不大于 \(\frac\pi4\) 的概率为（\quad）
+设 \(O\) 为平面直角坐标系的坐标原点，在区域 \(\{(x,y)\mid 1\leqslant x^2+y^2\leqslant 4\}\) 内随机取一点，记该点为 \(A\)，则直线 \(OA\) 的倾斜角不大于 \(\frac{\pi}{4}\) 的概率为（\quad）
 
 \choices
-    {\(\frac12\)}
-    {\(\frac16\)}
-    {\(\frac14\)}
-    {\(\frac12\)}
+    {\(\frac{1}{8}\)}
+    {\(\frac{1}{6}\)}
+    {\(\frac{1}{4}\)}
+    {\(\frac{1}{2}\)}
 \end{problem}
 
 \begin{answer}
@@ -94,7 +94,7 @@ C
 \end{answer}
 
 \begin{solution}
-该区域为同心圆环，所求概率为 \(P=\frac{(\text{对应扇形角})/(2\pi)}{(\pi-\text{中心角})}=\frac14\).
+区域 \(\{(x,y)\mid 1\le x^2+y^2\le4\}\) 是以原点 \(O\) 为圆心、内半径为 \(1\)、外半径为 \(2\) 的同心圆环. 直线 \(OA\) 的倾斜角不大于 \(\frac{\pi}{4}\) 当且仅当点 \(A\) 位于第一象限极角 \(\theta\in\left[0,\frac{\pi}{4}\right]\) 或第三象限极角 \(\theta\in\left[\pi,\frac{5\pi}{4}\right]\) 对应的两个扇环区域内，两区域圆心角之和为 \(\frac{\pi}{4}+\frac{\pi}{4}=\frac{\pi}{2}\). 由几何概型及圆环的旋转对称性，所求概率为 \(P=\frac{\pi/2}{2\pi}=\frac{1}{4}\). 故选 C.
 \end{solution}
 
 \begin{problem}
@@ -261,17 +261,15 @@ A
 \end{solution}
 
 \begin{problem}
-设 \(a\in(0,1)\)，若函数
-\(f(x)=a^x+(1+a)^{x+1}\)
-在 \((0,+\infty)\) 上单调递增，则 \(a\) 的取值范围是（\quad）
+设 \(a\in(0,1)\)，若函数 \(f(x)=a^x+(1+a)^x\) 在 \((0,+\infty)\) 上单调递增，则 \(a\) 的取值范围是\fillinblank{}.
 \end{problem}
 
 \begin{answer}
-\(\frac{\sqrt5-1}{2}<a<1\)
+\(\left[\frac{\sqrt{5}-1}{2},1\right)\)
 \end{answer}
 
 \begin{solution}
-由导数符号分析可得 \(a> \frac{\sqrt5-1}{2}\)，且 \(a<1\).
+求导得 \(f'(x)=a^x\ln a+(1+a)^x\ln(1+a)\). 因为 \(f(x)\) 在 \((0,+\infty)\) 上单调递增，所以 \(f'(x)\ge 0\) 在 \((0,+\infty)\) 上恒成立. 由 \(a\in(0,1)\) 知 \(\ln a<0\)，\(\ln(1+a)>0\)，不等式等价于 \(\left(\frac{1+a}{a}\right)^x\ge\frac{-\ln a}{\ln(1+a)}\). 因为 \(\frac{1+a}{a}=1+\frac{1}{a}>2>1\)，所以 \(g(x)=\left(\frac{1+a}{a}\right)^x\) 在 \((0,+\infty)\) 上单调递增，当 \(x\to 0^+\) 时 \(g(x)\to 1\). 要使不等式对任意 \(x>0\) 恒成立，只需 \(1\ge\frac{-\ln a}{\ln(1+a)}\)，即 \(\ln(1+a)\ge -\ln a=\ln\frac{1}{a}\)，故 \(1+a\ge\frac{1}{a}\)，即 \(a^2+a-1\ge 0\). 结合 \(a\in(0,1)\)，解得 \(\frac{\sqrt{5}-1}{2}\le a<1\). 故 \(a\) 的取值范围是 \(\left[\frac{\sqrt{5}-1}{2},1\right)\).
 \end{solution}
 \section{解答题}
 

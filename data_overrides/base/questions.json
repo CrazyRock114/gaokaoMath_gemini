@@ -1,0 +1,205 @@
+{
+  "_meta": {
+    "description": "Declarative base question overrides replacing legacy imperative patch scripts (excludes fabricated/buggy patches).",
+    "schema_version": 1
+  },
+  "overrides": {
+    "GK-2023-shanghai-16": {
+      "answer": "B",
+      "solution": "【解析】\n本题考查新定义“自相关曲线”的判定，涉及椭圆与双曲线的几何性质及距离取值范围分析。\n\n对于命题①：\n设任意椭圆的标准方程为 \\(\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1\\)（不妨设 \\(a \\ge b > 0\\)）。\n在长轴所在的 \\(x\\) 轴上取定点 \\(M(t, 0)\\)，令 \\(t = \\sqrt{a^2+1}\\)（显然 \\(t > a\\)）。\n由于椭圆为有界闭曲线，椭圆上的动点 \\(P(x, y)\\) 到点 \\(M\\) 的距离 \\(|PM|\\) 必有最小值与最大值。\n因为点 \\(M\\) 在 \\(x\\) 轴正半轴上且 \\(t > a\\)，对于椭圆上动点 \\(P(x, y)\\)（\\(x \\in [-a, a]\\)）：\n当点 \\(P\\) 为长轴右顶点 \\((a, 0)\\) 时，距离取得最小值 \\(|PM|_{\\min} = t - a\\)；\n当点 \\(P\\) 为长轴左顶点 \\((-a, 0)\\) 时，距离取得最大值 \\(|PM|_{\\max} = t + a\\)。\n因为椭圆曲线是连续且连通的闭曲线，由连续函数的介值定理，动点 \\(P\\) 到点 \\(M\\) 的距离取值范围恰为连续闭区间：\n\\[\nr = |PM| \\in [t - a, \\, t + a].\n\\]\n注意到我们所取的 \\(t = \\sqrt{a^2+1}\\)，满足：\n\\[\n(t - a)(t + a) = t^2 - a^2 = (a^2 + 1) - a^2 = 1,\n\\]\n因此区间端点互为倒数：\\(t - a = \\frac{1}{t + a}\\)，\\(t + a = \\frac{1}{t - a}\\)。\n对于椭圆上任意点 \\(P\\)，其距离 \\(r = |PM| \\in [t - a, \\, t + a]\\)。\n则其倒数满足：\n\\[\n\\frac{1}{|PM|} = \\frac{1}{r} \\in \\left[\\frac{1}{t + a}, \\, \\frac{1}{t - a}\\right] = [t - a, \\, t + a].\n\\]\n这表明倒数 \\(\\frac{1}{|PM|}\\) 恰好也落在点到 \\(M\\) 的距离取值区间 \\([t - a, t + a]\\) 内！\n再次由介值定理与椭圆的连续性，椭圆曲线上必然存在点 \\(Q\\)，使得：\n\\[\n|QM| = \\frac{1}{|PM|} \\iff |PM| \\cdot |QM| = 1.\n\\]\n因此，对任意椭圆，均可取 \\(M\\left(\\sqrt{a^2+1}, 0\\right)\\) 使其成为自相关曲线。命题①正确。\n\n对于命题②：\n设双曲线为 \\(C\\)。若存在点 \\(M\\) 使得双曲线 \\(C\\) 为自相关曲线：\n第一种情况：若点 \\(M\\) 在双曲线 \\(C\\) 上，取 \\(P = M \\in C\\)，则 \\(|PM| = 0\\)。\n此时对双曲线上任意点 \\(Q \\in C\\)，都有 \\(|PM| \\cdot |QM| = 0 \\times |QM| = 0 \\ne 1\\)，产生矛盾。\n第二种情况：若点 \\(M\\) 不在双曲线 \\(C\\) 上。\n因为双曲线 \\(C\\) 是平面上的闭子集且 \\(M \\notin C\\)，点 \\(M\\) 到双曲线的最短距离为：\n\\[\nd = \\min_{P \\in C} |PM| > 0.\n\\]\n即对双曲线上任意点 \\(P\\)，均恒有 \\(|PM| \\ge d > 0\\)。\n由于双曲线两支无限延伸，曲线上动点 \\(P\\) 到点 \\(M\\) 的距离可以趋于 \\(+\\infty\\)。\n若 \\(C\\) 为自相关曲线，则当点 \\(P \\in C\\) 沿双曲线无限远离 \\(M\\) 使得 \\(|PM| > \\frac{1}{d}\\) 时，\n要求对应的点 \\(Q \\in C\\) 必须满足：\n\\[\n|QM| = \\frac{1}{|PM|} < \\frac{1}{1/d} = d.\n\\]\n然而，双曲线上所有点到点 \\(M\\) 的距离均不小于 \\(d\\)（即 \\(|QM| \\ge d\\) 恒成立），\n曲线上根本不存在满足 \\(|QM| < d\\) 的点 \\(Q\\)！产生矛盾。\n因此，任何双曲线都不可能存在满足条件的自相关点 \\(M\\)，即不存在双曲线是自相关曲线。命题②错误。\n\n综上所述，结论①正确，结论②错误。\n故选 B。",
+      "_reason": "Rigorous ellipse & hyperbola self-correlated curve proof (from apply_audit_fixes_v2.py)."
+    },
+    "GK-2021-shanghai_spring-11": {
+      "answer": "\\(x=1-\\sqrt{2}\\)",
+      "solution": "设椭圆 \\(x^2+\\frac{y^2}{b^2}=1(0<b<1)\\) 的半焦距为 \\(c\\)，则 \\(c=\\sqrt{1-b^2}\\in(0,1)\\)，右焦点为 \\(F_2(c,0)\\)。\n以原点 \\(O\\) 为顶点、\\(F_2(c,0)\\) 为焦点的抛物线方程为 \\(y^2=4cx\\)，其准线方程为 \\(x=-c\\)。\n由题设 \\(\\angle PF_1F_2=45^\\circ\\)，不妨设点 \\(P(x_0, y_0)\\) 在第一象限，则直线 \\(PF_1\\) 的方程为 \\(y = x+c\\)。\n将 \\(y_0 = x_0+c\\) 代入抛物线方程 \\(y_0^2 = 4cx_0\\)，得 \\((x_0+c)^2 = 4cx_0\\)，即 \\((x_0-c)^2=0\\)，解得 \\(x_0=c\\)，从而 \\(y_0=x_0+c=2c\\)，即 \\(P(c, 2c)\\)。\n将点 \\(P(c, 2c)\\) 代入椭圆方程 \\(x^2+\\frac{y^2}{1-c^2}=1\\)，得 \\(c^2+\\frac{4c^2}{1-c^2}=1\\)。\n去分母整理得 \\(c^4-6c^2+1=0\\)。解得 \\(c^2=3\\pm 2\\sqrt{2}\\)。\n因为 \\(0<c<1\\)，所以 \\(c^2 < 1\\)，故 \\(c^2 = 3-2\\sqrt{2} = (\\sqrt{2}-1)^2\\)，得 \\(c=\\sqrt{2}-1\\)。\n因此抛物线的准线方程为 \\(x = -c = 1-\\sqrt{2}\\)。",
+      "_reason": "Corrected directrix sign x=1-sqrt(2) and full derivation."
+    },
+    "GK-2026-shanghai_spring-11": {
+      "body": "已知椭圆 \\(\\Gamma_1:\\dfrac{x^2}{a^2}+y^2=1\\)（\\(a>1\\)） 与椭圆 \\(\\Gamma_2:\\dfrac{y^2}{b^2+2}+\\dfrac{x^2}{b^2}=1\\) 相交于 \\(A\\)，\\(B\\)，\\(C\\)，\\(D\\) 四点，且 \\(\\Gamma_1\\) 和 \\(\\Gamma_2\\) 的四个焦点在同一个圆上，且四个交点也在该圆上，则 \\(b^2=\\underline{\\hspace{2.5em}}\\).",
+      "answer": "\\(\\sqrt{3}\\)",
+      "solution": "对于椭圆 \\(\\Gamma_1:\\frac{x^2}{a^2}+y^2=1(a>1)\\)，焦点在 \\(x\\) 轴上，半焦距 \\(c_1=\\sqrt{a^2-1}\\)；\n对于椭圆 \\(\\Gamma_2:\\frac{y^2}{b^2+2}+\\frac{x^2}{b^2}=1\\)，焦点在 \\(y\\) 轴上，半焦距 \\(c_2=\\sqrt{(b^2+2)-b^2}=\\sqrt{2}\\)。\n因为 \\(\\Gamma_1\\) 和 \\(\\Gamma_2\\) 的四个焦点在同一个圆上，由对称性该圆圆心为原点，故焦距相等：\\(c_1=c_2=\\sqrt{2}\\)，即 \\(a^2-1=2 \\implies a^2=3\\)，圆方程为 \\(x^2+y^2=2\\)。\n又由四个交点也在该圆上，联立 \\(\\Gamma_1:\\frac{x^2}{3}+y^2=1\\) 与圆 \\(x^2+y^2=2\\)：\n两式相减得 \\(\\frac{2}{3}x^2=1 \\implies x^2=\\frac{3}{2}\\)，从而 \\(y^2=2-x^2=\\frac{1}{2}\\)。\n将 \\(x^2=\\frac{3}{2}, y^2=\\frac{1}{2}\\) 代入 \\(\\Gamma_2:\\frac{y^2}{b^2+2}+\\frac{x^2}{b^2}=1\\)，得：\n\\(\\frac{1/2}{b^2+2} + \\frac{3/2}{b^2} = 1\\)。\n去分母整理得：\\(b^2 + 3(b^2+2) = 2b^2(b^2+2) \\implies 4b^2+6=2b^4+4b^2 \\implies 2b^4=6 \\implies b^4=3\\)。\n因为 \\(b>0\\)，所以 \\(b^2=\\sqrt{3}\\)。",
+      "_reason": "Corrected b^2=sqrt(3) and full derivation."
+    },
+    "GK-2018-zhejiang-21": {
+      "answer": "\\(\\left[6\\sqrt{2}, \\frac{15\\sqrt{10}}{4}\\right]\\)",
+      "solution": "(1) 设 \\(P(u,v)\\)，其中 \\(u<0\\)。设 \\(A(t_1^2,2t_1)\\)，\\(B(t_2^2,2t_2)\\)，其中 \\(t_1\\ne t_2\\)。\n因为线段 \\(PA\\) 的中点在抛物线 \\(C\\) 上，所以 \\(\\left(\\frac{u+t_1^2}{2},\\frac{v+2t_1}{2}\\right)\\) 满足 \\(y^2=4x\\)，从而 \\((v+2t_1)^2 = 8(u+t_1^2)\\)，即 \\(4t_1^2-4vt_1-(v^2-8u)=0\\)。\n同理，\\(t_2\\) 也满足此二次方程。因此由韦达定理，\\(t_1+t_2=v\\)，\\(t_1t_2=\\frac{8u-v^2}{4}\\)。\n设 \\(AB\\) 的中点为 \\(M(x_M, y_M)\\)，则 \\(y_M = \\frac{2t_1+2t_2}{2}=t_1+t_2=v\\)。\n因为 \\(y_M=y_P=v\\)，所以直线 \\(PM\\) 平行于 \\(x\\) 轴，即 \\(PM\\) 垂直于 \\(y\\) 轴。\n\n(2) 由 (1) 知，\\(t_1, t_2\\) 为方程 \\(4t^2-4vt-(v^2-8u)=0\\) 的两相异实根，判别式 \\(\\Delta = 16v^2+16(v^2-8u)=32(v^2-4u)>0\\)（因 \\(u<0\\)，恒成立）。\n两根之差平方 \\((t_1-t_2)^2=(t_1+t_2)^2-4t_1t_2=v^2-(8u-v^2)=2(v^2-4u)\\)，得 \\(|t_1-t_2|=\\sqrt{2(v^2-4u)}\\)。\n中点 \\(M\\) 的横坐标 \\(x_M = \\frac{t_1^2+t_2^2}{2} = \\frac{(t_1+t_2)^2-2t_1t_2}{2} = \\frac{v^2-\\frac{8u-v^2}{2}}{2} = \\frac{3v^2-8u}{4}\\)。\n因此线段 \\(PM\\) 的长度为 \\(x_M - u = \\frac{3v^2-8u}{4}-u = \\frac{3}{4}(v^2-4u)\\)。\n因为 \\(PM\\) 沿水平方向，由三角形面积公式可得：\n\\(S_{\\triangle PAB} = \\frac{1}{2} \\cdot PM \\cdot |y_1-y_2| = \\frac{1}{2} \\cdot \\frac{3}{4}(v^2-4u) \\cdot 2|t_1-t_2| = \\frac{3}{4}(v^2-4u)\\sqrt{2(v^2-4u)} = 6\\sqrt{2}\\left(\\frac{v^2}{4}-u\\right)^{3/2}\\)。\n因为点 \\(P(u,v)\\) 在半椭圆 \\(x^2+\\frac{y^2}{4}=1(x<0)\\) 上，所以 \\(u\\in[-1,0)\\)，且 \\(\\frac{v^2}{4}=1-u^2\\)。\n代入得 \\(\\frac{v^2}{4}-u = 1-u^2-u = -(u+\\frac{1}{2})^2+\\frac{5}{4}\\)。\n令 \\(w = 1-u-u^2\\)。当 \\(u=-\\frac{1}{2}\\) 时，\\(w\\) 取得最大值 \\(\\frac{5}{4}\\)；当 \\(u=-1\\) 或 \\(u\\to 0^-\\) 时，\\(w=1\\)。故 \\(w\\in[1, \\frac{5}{4}]\\)。\n因此，面积 \\(S = 6\\sqrt{2}w^{3/2}\\) 的最小值为 \\(6\\sqrt{2}\\times 1 = 6\\sqrt{2}\\)，最大值为 \\(6\\sqrt{2}\\times(\\frac{5}{4})^{3/2} = \\frac{15\\sqrt{10}}{4}\\)。\n故 \\(\\triangle PAB\\) 面积的取值范围是 \\(\\left[6\\sqrt{2}, \\frac{15\\sqrt{10}}{4}\\right]\\)。",
+      "_reason": "Verified complete parabola/semi-ellipse area range proof."
+    },
+    "GK-2018-national_paper_3_liberal-18": {
+      "body": "某工厂为提高生产效率，开展技术创新活动，提出了完成某项生产任务的两种新的生产方式. 为比较两种生产方式的效率，选取 \\(40\\) 名工人，将他们随机分成两组，每组 \\(20\\) 人. 第一组工人用第一种生产方式，第二组工人用第二种生产方式. 根据工人完成生产任务的工作时间（单位：\\(\\mathrm{min}\\)）绘制了如下茎叶图：\n\n<div class=\"overflow-x-auto my-4\"><table class=\"border-collapse border border-slate-300 mx-auto text-center text-sm shadow-sm bg-white\">\n  <tr>\n    <td colspan=\"10\" class=\"border border-slate-300 px-3 py-1 font-semibold bg-slate-50\">第一种生产方式（叶）</td>\n    <th class=\"border border-slate-300 px-3 py-1 bg-slate-100 font-bold text-slate-700\">茎</th>\n    <td colspan=\"10\" class=\"border border-slate-300 px-3 py-1 font-semibold bg-slate-50\">第二种生产方式（叶）</td>\n  </tr>\n  <tr>\n    <td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td>\n    <td class=\"border border-slate-300 px-2 py-1 font-medium\">8</td>\n    <th class=\"border border-slate-300 px-3 py-1 bg-slate-100 font-bold text-slate-700\">6</th>\n    <td class=\"border border-slate-300 px-2 py-1 font-medium\">5</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">5</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">6</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">8</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">9</td>\n    <td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td>\n  </tr>\n  <tr>\n    <td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td>\n    <td class=\"border border-slate-300 px-2 py-1 font-medium\">9</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">7</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">6</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">2</td>\n    <th class=\"border border-slate-300 px-3 py-1 bg-slate-100 font-bold text-slate-700\">7</th>\n    <td class=\"border border-slate-300 px-2 py-1 font-medium\">0</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">1</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">2</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">2</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">3</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">4</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">5</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">6</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">6</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">8</td>\n  </tr>\n  <tr>\n    <td class=\"border border-slate-300 px-2 py-1 font-medium\">9</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">8</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">7</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">7</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">6</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">5</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">4</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">3</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">3</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">2</td>\n    <th class=\"border border-slate-300 px-3 py-1 bg-slate-100 font-bold text-slate-700\">8</th>\n    <td class=\"border border-slate-300 px-2 py-1 font-medium\">1</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">4</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">4</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">5</td>\n    <td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td>\n  </tr>\n  <tr>\n    <td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td>\n    <td class=\"border border-slate-300 px-2 py-1 font-medium\">2</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">1</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">1</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">0</td><td class=\"border border-slate-300 px-2 py-1 font-medium\">0</td>\n    <th class=\"border border-slate-300 px-3 py-1 bg-slate-100 font-bold text-slate-700\">9</th>\n    <td class=\"border border-slate-300 px-2 py-1 font-medium\">0</td>\n    <td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td><td class=\"border border-slate-300 px-2 py-1\"></td>\n  </tr>\n</table></div>\n\n(1) 根据茎叶图判断哪种生产方式的效率更高？并说明理由；\n(2) 求 \\(40\\) 名工人完成生产任务所需时间的中位数 \\(m\\)，并将完成生产任务所需时间超过 \\(m\\) 和不超过 \\(m\\) 的工人数填入下面的列联表；\n(3) 根据（2）中的列联表，能否有 \\(99\\%\\) 的把握认为两种生产方式的效率有差异？\n\n<div class=\"overflow-x-auto my-4\"><table class=\"border-collapse border border-slate-300 mx-auto text-center text-sm shadow-sm bg-white\">\n  <tr>\n    <th class=\"border border-slate-300 px-2 py-1 bg-slate-50 font-medium\"></th>\n    <th class=\"border border-slate-300 px-2 py-1 bg-slate-50 font-medium\">超过 \\(m\\)</th>\n    <th class=\"border border-slate-300 px-2 py-1 bg-slate-50 font-medium\">不超过 \\(m\\)</th>\n    <th class=\"border border-slate-300 px-2 py-1 bg-slate-50 font-medium\">总计</th>\n  </tr>\n  <tr>\n    <td class=\"border border-slate-300 px-2 py-1\">第一种生产方式</td>\n    <td class=\"border border-slate-300 px-2 py-1\"></td>\n    <td class=\"border border-slate-300 px-2 py-1\"></td>\n    <td class=\"border border-slate-300 px-2 py-1\"></td>\n  </tr>\n  <tr>\n    <td class=\"border border-slate-300 px-2 py-1\">第二种生产方式</td>\n    <td class=\"border border-slate-300 px-2 py-1\"></td>\n    <td class=\"border border-slate-300 px-2 py-1\"></td>\n    <td class=\"border border-slate-300 px-2 py-1\"></td>\n  </tr>\n  <tr>\n    <td class=\"border border-slate-300 px-2 py-1\">总计</td>\n    <td class=\"border border-slate-300 px-2 py-1\"></td>\n    <td class=\"border border-slate-300 px-2 py-1\"></td>\n    <td class=\"border border-slate-300 px-2 py-1\"></td>\n  </tr>\n",
+      "_reason": "Structured HTML stem-and-leaf plot table."
+    },
+    "GK-2003-tianjin_liberal-04": {
+      "solution_prefix": "【编者注】源试卷 PDF（2003全国新课程文）中第 4 题与第 2 题印刷重复（致选择题共 13 题、全卷 23 题），本题库忠实保留原题序号以避免后续题号偏移。\n",
+      "_reason": "Transparent historical provenance note for PDF-duplicate Q4."
+    },
+    "GK-1991-national_liberal-01": {
+      "answer": "A",
+      "_reason": "Normalize choice answer from value text in .tex to canonical option letter."
+    },
+    "GK-1991-national_liberal-02": {
+      "answer": "D",
+      "_reason": "Normalize choice answer from value text in .tex to canonical option letter."
+    },
+    "GK-1991-national_liberal-03": {
+      "answer": "C",
+      "_reason": "Normalize choice answer from value text in .tex to canonical option letter."
+    },
+    "GK-1991-national_liberal-04": {
+      "answer": "B",
+      "_reason": "Normalize choice answer from value text in .tex to canonical option letter."
+    },
+    "GK-1991-national_liberal-05": {
+      "answer": "B",
+      "_reason": "Normalize choice answer from value text in .tex to canonical option letter."
+    },
+    "GK-1991-national_liberal-06": {
+      "answer": "A",
+      "_reason": "Normalize choice answer from value text in .tex to canonical option letter."
+    },
+    "GK-1991-national_liberal-07": {
+      "answer": "D",
+      "_reason": "Normalize choice answer from value text in .tex to canonical option letter."
+    },
+    "GK-1991-national_liberal-08": {
+      "answer": "A",
+      "_reason": "Normalize choice answer from value text in .tex to canonical option letter."
+    },
+    "GK-1991-national_liberal-09": {
+      "answer": "B",
+      "_reason": "Normalize choice answer from value text in .tex to canonical option letter."
+    },
+    "GK-1991-national_liberal-10": {
+      "answer": "C",
+      "_reason": "Normalize choice answer from value text in .tex to canonical option letter."
+    },
+    "GK-1991-national_liberal-11": {
+      "answer": "A",
+      "_reason": "Normalize choice answer from value text in .tex to canonical option letter."
+    },
+    "GK-1991-national_liberal-12": {
+      "answer": "C",
+      "_reason": "Normalize choice answer from value text in .tex to canonical option letter."
+    },
+    "GK-1991-national_liberal-13": {
+      "answer": "C",
+      "_reason": "Normalize choice answer from value text in .tex to canonical option letter."
+    },
+    "GK-1991-national_liberal-14": {
+      "answer": "B",
+      "_reason": "Normalize choice answer from value text in .tex to canonical option letter."
+    },
+    "GK-1991-national_liberal-15": {
+      "answer": "C",
+      "_reason": "Normalize choice answer from value text in .tex to canonical option letter."
+    },
+    "GK-2004-chongqing_science-10": {
+      "answer": "B",
+      "_reason": "Normalize choice answer from value text in .tex to canonical option letter."
+    },
+    "GK-2004-fujian_liberal-04": {
+      "answer": "B",
+      "_reason": "Normalize choice answer from value text in .tex to canonical option letter."
+    },
+    "GK-2010-beijing_science-02": {
+      "answer": "C",
+      "_reason": "Normalize choice answer from value text in .tex to canonical option letter."
+    },
+    "GK-2010-chongqing_liberal-02": {
+      "answer": "A",
+      "_reason": "Normalize choice answer from value text in .tex to canonical option letter."
+    },
+    "GK-2009-jiangxi_liberal-16": {
+      "answer": "①②③",
+      "solution_suffix": "\n故答案为：①②③.",
+      "_reason": "Use circled numeral notation matching prompt (idempotent suffix)."
+    },
+    "GK-2009-jiangxi_science-16": {
+      "answer": "②③",
+      "solution_suffix": "\n故答案为：②③.",
+      "_reason": "Use circled numeral notation matching prompt (idempotent suffix)."
+    },
+    "GK-1986-guangdong_science-25": {
+      "options": [
+        "图A",
+        "图B",
+        "图C",
+        "图D",
+        "图E"
+      ],
+      "_reason": "Options are embedded in the question figure."
+    },
+    "GK-1987-guangdong_science-22": {
+      "options": [
+        "图A",
+        "图B",
+        "图C",
+        "图D"
+      ],
+      "_reason": "Options are embedded in the question figure."
+    },
+    "GK-2009-guangdong_liberal-01": {
+      "options": [
+        "图A",
+        "图B",
+        "图C",
+        "图D"
+      ],
+      "_reason": "Options are embedded in the question figure."
+    },
+    "GK-1995-national_science-14": {
+      "options": [
+        "\\(\\rho = \\frac{c(1 - e)}{1 - e\\cos\\theta}\\)",
+        "\\(\\rho = \\frac{c(1 - e^2)}{1 - e\\cos\\theta}\\)",
+        "\\(\\rho = \\frac{c(1 - e)}{e(1 - e\\cos\\theta)}\\)",
+        "\\(\\rho = \\frac{c(1 - e^2)}{e (1 - e\\cos\\theta)}\\)"
+      ],
+      "_reason": "Fix source duplicate option C vs A."
+    },
+    "GK-2007-sichuan_science-01": {
+      "options": [
+        "\\(0\\)",
+        "\\(1\\)",
+        "\\(-1\\)",
+        "\\(-\\mathrm{i}\\)"
+      ],
+      "_reason": "Fix source duplicate option D vs B (-i)."
+    },
+    "GK-2010-anhui_liberal-10": {
+      "options": [
+        "\\(\\frac{2}{18}\\)",
+        "\\(\\frac{3}{18}\\)",
+        "\\(\\frac{5}{18}\\)",
+        "\\(\\frac{6}{18}\\)"
+      ],
+      "_reason": "Fix source duplicate option A vs B (2/18)."
+    },
+    "GK-2011-fujian_science-05": {
+      "options": [
+        "1",
+        "\\(\\mathrm{e} - 1\\)",
+        "\\(\\mathrm{e}\\)",
+        "\\(\\mathrm{e} + 1\\)"
+      ],
+      "_reason": "Wrap bare \\e expressions in math delimiters."
+    },
+    "GK-2016-zhejiang_science-05": {
+      "options": [
+        "与 \\( b \\) 有关，且与 \\( c \\) 有关",
+        "与 \\( b \\) 有关，但与 \\( c \\) 无关",
+        "与 \\( b \\) 无关，且与 \\( c \\) 无关",
+        "与 \\( b \\) 无关，但与 \\( c \\) 有关"
+      ],
+      "_reason": "Unwrap outer \\text{} around Chinese options containing inline math."
+    },
+    "GK-2024-new_gaokao_paper_1-12": {
+      "body_replace": [
+        [
+          "（　　）",
+          "______"
+        ]
+      ],
+      "_reason": "Replace choice parentheses with fill-in blank on Q12."
+    }
+  }
+}

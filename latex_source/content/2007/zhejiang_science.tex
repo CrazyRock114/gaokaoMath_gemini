@@ -197,41 +197,34 @@ y^2=c^2-\frac{a^4}{c^2}=\frac{(c^2-a^2)(c^2+a^2)}{c^2}=\frac{b^2(c^2+a^2)}{c^2}
 \end{problem}
 
 \begin{problem}
-设 \( f(x) = \begin{cases}
+设 \(f(x) = \begin{cases}
 x^2, & |x| \geqslant 1,\\
 x, & |x| < 1,
-\end{cases} \) 若 \( f(g(x)) \) 的值域是 \([0, +\infty)\)，则函数 \( g(x) \) 的值域是（\quad）
+\end{cases}\) \(g(x)\) 是二次函数，若 \(f(g(x))\) 的值域是 \([0, +\infty)\)，则函数 \(g(x)\) 的值域是（\quad）
 
 \choices
     {\((-\infty, -1] \cup [1, +\infty)\)}
     {\((-\infty, -1] \cup [0, +\infty)\)}
     {\([0, +\infty)\)}
     {\([1, +\infty)\)}
+\end{problem}
+
 \begin{answer}
-条件不足，无法唯一确定
+C
 \end{answer}
 
 \begin{solution}
-令 \(G\) 为函数 \(g(x)\) 的值域. 由
-\[
-f(u)=\begin{cases}
-u^2,&\lvert u\rvert\geqslant1,\\
-u,&\lvert u\rvert<1,
-\end{cases}
-\]
-可知当 \(-1<u<0\) 时 \(f(u)<0\)，而 \(f(u)\geqslant0\) 的必要条件是 \(u\) 不属于 \((-1,0)\). 另一方面，为得到复合函数值域中的每个 \(y\in[0,1)\)，必须取到 \(u=y\in[0,1)\)；对于 \(y\geqslant1\)，既可以取 \(u=\sqrt y\)，也可以取 \(u=-\sqrt y\).
+记函数 \(g(x)\) 的值域为 \(G\). 因为 \(g(x)\) 是定义在 \(\mathbb{R}\) 上的二次函数，所以其值域 \(G\) 必为形如 \([m, +\infty)\) 或 \((-\infty, M]\) 的闭射线，由此立即可排除 A、B.
 
-因此，仅由 \(f(g(x))\) 的值域为 \([0,+\infty)\)，不能唯一确定 \(G\). 例如函数 \(g_1(x)=\lvert x\rvert\) 的值域为 \(G_1=[0,+\infty)\)，且 \(f(G_1)=[0,+\infty)\). 再定义
-\[
-g_2(x)=\begin{cases}
-x, & x\leqslant-1,\\
-0, & -1<x<0,\\
-x, & x\geqslant0,
-\end{cases}
-\]
-则其值域为 \(G_2=(-\infty,-1]\cup[0,+\infty)\)，同样有 \(f(G_2)=[0,+\infty)\). 所以按原题面条件，函数 \(g(x)\) 的值域不唯一；若另加 \(G\) 为区间（例如 \(g\) 连续）的条件，才可得到 \(G=[0,+\infty)\)，对应选项 C.
+由分段函数 \(f(u)\) 的表达式可知：
+当 \(-1 < u < 0\) 时，\(f(u) = u < 0\)；当 \(0 \leqslant u < 1\) 时，\(f(u) = u \in [0, 1)\)；当 \(|u| \geqslant 1\) 时，\(f(u) = u^2 \in [1, +\infty)\).
+
+因为 \(f(g(x))\) 的值域为 \([0, +\infty)\)，所以 \(G\) 中不能含有 \((-1, 0)\) 中的数（否则 \(f(g(x))\) 会取负值），且为取遍 \([0, 1)\) 中的每一个数，必须有 \([0, 1) \subseteq G\).
+
+若 \(G = (-\infty, M]\)，则由 \([0, 1) \subseteq G\) 必有 \((-1, 0) \subseteq G\)，矛盾. 因此 \(G = [m, +\infty)\)，且由 \([0, 1) \subseteq G\) 得 \(m \leqslant 0\)，由 \(G \cap (-1, 0) = \varnothing\) 得 \(m \geqslant 0\)，故 \(m = 0\)，即 \(G = [0, +\infty)\). 此时 \(f([0, +\infty)) = [0, 1) \cup [1, +\infty) = [0, +\infty)\)，符合题意.
+
+故选 C.
 \end{solution}
-\end{problem}
 
 \section{填空题}
 

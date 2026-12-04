@@ -234,24 +234,26 @@ S_{\max}=6\pi R\cdot\frac{3R}{4}-4\pi\left(\frac{3R}{4}\right)^2=\frac94\pi R^2
 函数 \(f(x) = \sin x\)，\(x \in \left[\frac{\pi}{2}, \frac{3\pi}{2}\right]\) 的反函数 \(f^{-1}(x) =\)（\quad）
 
 \choices
-    {\(-\arcsin x,\ x \in [-1,1]\)}
-    {\(-\pi - \arcsin x\)，\(\ x \in [-1,1]\)}
-    {\(\pi + \arcsin x\)，\(\ x \in [-1,1]\)}
-    {\(-\pi - \arcsin x\)，\(\ x \in [-1,1]\)}
+    {\(-\arcsin x\)，\(x \in [-1, 1]\)}
+    {\(-\pi - \arcsin x\)，\(x \in [-1, 1]\)}
+    {\(\pi + \arcsin x\)，\(x \in [-1, 1]\)}
+    {\(\pi - \arcsin x\)，\(x \in [-1, 1]\)}
 \end{problem}
 
 \begin{answer}
-原题无正确选项
+D
 \end{answer}
 
 \begin{solution}
-在区间 \(\left[\frac\pi2,\frac{3\pi}2\right]\) 上，\(\sin x\) 严格递减，值域为 \([-1,1]\)，所以反函数的定义域为 \([-1,1]\)，值域为 \(\left[\frac\pi2,\frac{3\pi}2\right]\). 令 \(y=f^{-1}(x)\)，则 \(y\in\left[\frac\pi2,\frac{3\pi}2\right]\) 且 \(\sin y=x\). 由 \(\arcsin x\in\left[-\frac\pi2,\frac\pi2\right]\)，角 \(\pi-\arcsin x\) 属于 \(\left[\frac\pi2,\frac{3\pi}2\right]\)，并且
-\[
-y=\pi-\arcsin x
-\]
-因此按函数定义，反函数应为 \(f^{-1}(x)=\pi-\arcsin x\)，其中 \(x\in[-1,1]\). 直接代入端点也可核验：当 \(x=1\) 时，\(f^{-1}(1)=\frac\pi2\)；当 \(x=-1\) 时，\(f^{-1}(-1)=\frac{3\pi}2\).
+当 \(x \in \left[\frac{\pi}{2}, \frac{3\pi}{2}\right]\) 时，函数 \(y = \sin x\) 单调递减，其值域为 \([-1, 1]\)，故反函数 \(f^{-1}(x)\) 的定义域为 \([-1, 1]\).
 
-原始试卷的第二、第四个选项均印为 \(-\pi-\arcsin x\)，没有印出上述正确表达式，因此原题无正确选项；原卷参考答案记为第四项，但该答案与题面及反函数定义不一致.
+由 \(x \in \left[\frac{\pi}{2}, \frac{3\pi}{2}\right]\) 得 \(\pi - x \in \left[-\frac{\pi}{2}, \frac{\pi}{2}\right]\)，且 \(\sin(\pi - x) = \sin x = y\). 根据反正弦函数的定义有
+\[
+\pi - x = \arcsin y \implies x = \pi - \arcsin y
+\]
+互换 \(x\) 与 \(y\)，得反函数为 \(f^{-1}(x) = \pi - \arcsin x\)，\(x \in [-1, 1]\).
+
+故选 D.
 \end{solution}
 
 \begin{problem}

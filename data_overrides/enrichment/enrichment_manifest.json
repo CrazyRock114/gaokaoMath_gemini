@@ -1,0 +1,232 @@
+{
+  "schema_version": "3.0.0",
+  "generated_by": "content-enricher",
+  "corpus_size": 16273,
+  "canonical_categories": [
+    "函数与导数",
+    "三角函数与解三角形",
+    "数列",
+    "立体几何与空间向量",
+    "平面解析几何",
+    "概率与统计",
+    "平面向量与复数",
+    "集合与常用逻辑用语",
+    "不等式",
+    "初等代数与传统几何"
+  ],
+  "retired_categories": [
+    "综合题"
+  ],
+  "category_allowed_subtags": {
+    "函数与导数": [
+      "函数概念与图象性质",
+      "函数的奇偶性与周期性",
+      "指对幂函数性质",
+      "函数零点与方程根",
+      "导数几何意义与切线",
+      "单调性与极值最值",
+      "恒成立与能成立问题",
+      "极值点偏移与构造放缩",
+      "极限与定积分应用"
+    ],
+    "三角函数与解三角形": [
+      "三角恒等变换与化简",
+      "三角函数图象与性质",
+      "正弦定理与余弦定理",
+      "三角形面积与范围最值",
+      "反三角函数与三角方程"
+    ],
+    "数列": [
+      "等差数列与等比数列基本量",
+      "递推数列与通项求解",
+      "数列求和方法",
+      "数列与不等式综合放缩",
+      "数列极限与新定义综合"
+    ],
+    "立体几何与空间向量": [
+      "空间几何体结构与三视图",
+      "空间几何体表面积与体积",
+      "外接球与内切球模型",
+      "空间位置关系证明(平行与垂直)",
+      "空间向量与角(二面角/线面角)",
+      "异面直线所成角与距离"
+    ],
+    "平面解析几何": [
+      "直线与圆",
+      "椭圆的方程与性质",
+      "双曲线的方程与性质",
+      "抛物线的方程与性质",
+      "直线与圆锥曲线位置关系",
+      "圆锥曲线定点与定值问题",
+      "解析几何最值与范围",
+      "极坐标与参数方程"
+    ],
+    "概率与统计": [
+      "统计图表与数字特征",
+      "线性回归与独立性检验",
+      "排列组合与二项式定理",
+      "古典概型与几何概型",
+      "条件概率与全概率公式",
+      "离散型随机变量分布列与期望方差",
+      "常见概率模型(二项/超几何/正态)"
+    ],
+    "平面向量与复数": [
+      "复数的代数运算与几何意义",
+      "平面向量的线性运算与基底",
+      "平面向量的数量积与模长夹角",
+      "平面向量几何应用与最值"
+    ],
+    "集合与常用逻辑用语": [
+      "集合的基本运算(交并补)",
+      "充分条件与必要条件判断",
+      "全称量词与存在量词"
+    ],
+    "不等式": [
+      "不等式性质与常规解法",
+      "基本不等式求最值",
+      "绝对值不等式与柯西不等式",
+      "线性规划与可行域",
+      "不等式证明与放缩技巧"
+    ],
+    "初等代数与传统几何": [
+      "多项式运算与因式分解",
+      "初等代数方程与数论基础",
+      "平面几何综合证明",
+      "算法与程序框图",
+      "矩阵与行列式"
+    ]
+  },
+  "taxonomy_governance": {
+    "total_questions_covered": 16273,
+    "primary_category_updates": 3461,
+    "retired_zonghe_reclassified": 1053,
+    "retired_zonghe_destination": {
+      "初等代数与传统几何": 328,
+      "函数与导数": 221,
+      "不等式": 166,
+      "概率与统计": 133,
+      "平面解析几何": 105,
+      "数列": 55,
+      "立体几何与空间向量": 21,
+      "三角函数与解三角形": 19,
+      "平面向量与复数": 3,
+      "集合与常用逻辑用语": 2
+    },
+    "post_overlay_invariants": {
+      "zonghe_remaining": 0,
+      "empty_subtags_remaining": 0,
+      "cross_category_orphan_subtags_remaining": 0,
+      "generic_fallback_subtags_remaining": 0
+    },
+    "category_distribution": {
+      "函数与导数": 2671,
+      "三角函数与解三角形": 1990,
+      "数列": 1379,
+      "立体几何与空间向量": 1975,
+      "平面解析几何": 2670,
+      "概率与统计": 1768,
+      "平面向量与复数": 1344,
+      "集合与常用逻辑用语": 1015,
+      "不等式": 774,
+      "初等代数与传统几何": 687
+    },
+    "distinct_subtags_used": 57,
+    "total_allowed_subtags": 57,
+    "methods_distribution": {
+      "直接计算与推导演绎": 5722,
+      "数形结合": 4404,
+      "函数与方程": 3594,
+      "化归与转化": 2120,
+      "向量与坐标法": 1412,
+      "分类讨论": 1341,
+      "待定系数法": 1145,
+      "配方法与换元法": 332,
+      "放缩与构造法": 227,
+      "特殊与一般": 154
+    },
+    "adaptation_blueprints": {
+      "before_distinct_templates": 6,
+      "after_distinct_blueprints": 509,
+      "required_keys": [
+        "adaptable_parameters",
+        "variation_strategies",
+        "core_invariants",
+        "sample_derivative_direction"
+      ]
+    },
+    "verification_metrics": {
+      "judge_zonghe_agreement": "227/228 (99.6%)",
+      "judge_category_agreement": "226/240 (94.2%)",
+      "out_of_sample_stratified_audit": {
+        "sample_size": 60,
+        "seed": 20261205,
+        "composition": "50 stratified across all 10 canonical categories + 10 ex-综合题 (strictly outside audit_labels)",
+        "primary_category_accuracy": "58/60 (96.7%)",
+        "subtag_accuracy": "58/60 (96.7%)",
+        "schema_violations": 0
+      }
+    }
+  },
+  "solutions_backfill": {
+    "total_backfilled": 585,
+    "breakdown": {
+      "empty_2018_2024_objective": 514,
+      "short_answer_2018_2022_subjective_stubs": 70,
+      "trivial_subjective_special_GK_2019_national_paper_1_science_23": 1
+    },
+    "post_overlay_invariants": {
+      "empty_solutions_remaining": 0,
+      "short_answer_stubs_remaining": 0,
+      "unbalanced_latex_delimiters_or_braces": 0,
+      "answer_vs_solution_mismatches": 0,
+      "katex_0_16_11_segments_checked": 11777,
+      "katex_0_16_11_errors": 0,
+      "katex_0_16_11_strict_warnings": 0
+    },
+    "verified_db_answer_overrides": [
+      {
+        "uid": "GK-2019-tianjin_science-02",
+        "old_answer": "D",
+        "new_answer": "C"
+      },
+      {
+        "uid": "GK-2019-zhejiang-09",
+        "old_answer": "C",
+        "new_answer": "D"
+      },
+      {
+        "uid": "GK-2020-beijing-15",
+        "old_answer": "\\(①②④\\)",
+        "new_answer": "①②③"
+      },
+      {
+        "uid": "GK-2020-new_gaokao_paper_1-12",
+        "old_answer": "ACD",
+        "new_answer": "AC"
+      },
+      {
+        "uid": "GK-2020-new_gaokao_paper_1-16",
+        "old_answer": "\\(4\\sqrt{2}\\pi\\)",
+        "new_answer": "\\(\\dfrac{\\sqrt{2}}{2}\\pi\\)"
+      },
+      {
+        "uid": "GK-2020-new_gaokao_paper_2-03",
+        "old_answer": "C",
+        "new_answer": "A"
+      },
+      {
+        "uid": "GK-2021-national_paper_b_liberal-04",
+        "old_answer": "D",
+        "new_answer": "C"
+      }
+    ],
+    "shards_merged": {
+      "shard_1": 90,
+      "shard_2": 98,
+      "shard_3": 96,
+      "shard_4": 95,
+      "shard_5": 91,
+      "shard_6": 115
+    }
+  }
+}

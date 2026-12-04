@@ -1,0 +1,147 @@
+{
+  "_meta": {
+    "description": "Declarative base paper metadata overrides and transparent source PDF coverage manifest.",
+    "schema_version": 1
+  },
+  "paper_overrides": {
+    "P-2003-tianjin_liberal": {
+      "paper_name": "2003年天津卷（文，实为全国新课程卷）",
+      "notes": "源 PDF（2003全国新课程文）中第4题与第2题印刷重复，保留23题原序以维持UID稳定。"
+    },
+    "P-2003-tianjin_science": {
+      "paper_name": "2003年天津卷（理，实为全国新课程卷）"
+    },
+    "P-2026-shanghai": {
+      "paper_name": "2026年上海卷（秋·回忆版）",
+      "notes": "与普通高考/2026/2026上海.pdf封面标题“数学试卷（回忆版）”一致。"
+    },
+    "P-2000-shanghai_spring": {
+      "paper_name": "2000年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    },
+    "P-2001-shanghai_spring": {
+      "paper_name": "2001年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    },
+    "P-2002-shanghai_spring": {
+      "paper_name": "2002年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    },
+    "P-2003-shanghai_spring": {
+      "paper_name": "2003年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    },
+    "P-2004-shanghai_spring": {
+      "paper_name": "2004年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    },
+    "P-2005-shanghai_spring": {
+      "paper_name": "2005年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    },
+    "P-2006-shanghai_spring": {
+      "paper_name": "2006年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    },
+    "P-2007-shanghai_spring": {
+      "paper_name": "2007年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    },
+    "P-2008-shanghai_spring": {
+      "paper_name": "2008年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    },
+    "P-2009-shanghai_spring": {
+      "paper_name": "2009年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    },
+    "P-2010-shanghai_spring": {
+      "paper_name": "2010年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    },
+    "P-2011-shanghai_spring": {
+      "paper_name": "2011年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    },
+    "P-2012-shanghai_spring": {
+      "paper_name": "2012年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    },
+    "P-2013-shanghai_spring": {
+      "paper_name": "2013年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    },
+    "P-2014-shanghai_spring": {
+      "paper_name": "2014年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    },
+    "P-2015-shanghai_spring": {
+      "paper_name": "2015年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    },
+    "P-2016-shanghai_spring": {
+      "paper_name": "2016年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    },
+    "P-2017-shanghai_spring": {
+      "paper_name": "2017年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    },
+    "P-2018-shanghai_spring": {
+      "paper_name": "2018年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    },
+    "P-2019-shanghai_spring": {
+      "paper_name": "2019年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    },
+    "P-2020-shanghai_spring": {
+      "paper_name": "2020年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    },
+    "P-2021-shanghai_spring": {
+      "paper_name": "2021年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    },
+    "P-2022-shanghai_spring": {
+      "paper_name": "2022年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    },
+    "P-2023-shanghai_spring": {
+      "paper_name": "2023年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    },
+    "P-2024-shanghai_spring": {
+      "paper_name": "2024年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    },
+    "P-2025-shanghai_spring": {
+      "paper_name": "2025年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    },
+    "P-2026-shanghai_spring": {
+      "paper_name": "2026年上海卷（春·回忆版）",
+      "paper_type": "上海春考（回忆版）"
+    }
+  },
+  "unindexed_source_pdfs": [
+    {
+      "path": "普通高考/1994/1994旧科目组文.pdf",
+      "year": 1994,
+      "track": "文科",
+      "pages": 4,
+      "text_chars": 0,
+      "status": "scanned_image_only_pending_verified_transcription",
+      "reason": "纯图像扫描件（无文本层，4页），未纳入未校验OCR结果以保证题库零错录。"
+    },
+    {
+      "path": "普通高考/1994/1994旧科目组理.pdf",
+      "year": 1994,
+      "track": "理科",
+      "pages": 5,
+      "text_chars": 0,
+      "status": "scanned_image_only_pending_verified_transcription",
+      "reason": "纯图像扫描件（无文本层，5页），未纳入未校验OCR结果以保证题库零错录。"
+    }
+  ]
+}
