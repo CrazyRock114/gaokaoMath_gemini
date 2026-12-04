@@ -1,5 +1,10 @@
 {
   "version": 2,
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 10
+    }
+  },
   "rewrites": [
     {
       "source": "/img/(.*)",
@@ -8,6 +13,18 @@
     {
       "source": "/img_repaint/(.*)",
       "destination": "https://cdn.jsdelivr.net/gh/CrazyRock114/gaokaoMath_gemini@main/latex_source/img_repaint/$1"
+    },
+    {
+      "source": "/api/health",
+      "destination": "/api/index.py?__route__=health"
+    },
+    {
+      "source": "/api/question/similar",
+      "destination": "/api/index.py?__route__=question/similar"
+    },
+    {
+      "source": "/api/similar",
+      "destination": "/api/index.py?__route__=similar"
     },
     {
       "source": "/api/(.*)",

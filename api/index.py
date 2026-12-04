@@ -2,8 +2,9 @@
 # -*- coding: utf-8 -*-
 
 """
-Vercel Serverless Function Handler for Gaokao Math Question Bank
-Routes all /api/* requests to the GaokaoMathHandler.
+Vercel Serverless Function Handler for Gaokao Math Question Bank.
+Exposes ONLY the API handler (GaokaoAPIHandler) — local static file routes
+and image filesystem routes are NOT exposed in serverless mode.
 """
 
 import os
@@ -14,11 +15,12 @@ WORKSPACE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if WORKSPACE not in sys.path:
     sys.path.insert(0, WORKSPACE)
 
-from server import GaokaoMathHandler
+from server import GaokaoAPIHandler
 
-class handler(GaokaoMathHandler):
+
+class handler(GaokaoAPIHandler):
     """
-    Vercel Serverless Function entry point.
-    Inherits all API routing, SQLite querying, and JSON formatting from GaokaoMathHandler.
+    Vercel Serverless Function entry point (API-only).
     """
+
     pass

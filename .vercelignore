@@ -1,16 +1,26 @@
 # Vercel Deployment Ignore Configuration
-# Offloads heavy source PDFs, raw TeX files, and raw images to keep deployment under 40MB
+# Offloads heavy source PDFs, raw TeX files, images, tests, docs, and build artifacts
+# to keep the serverless deployment lean (~57.7 MB decimal / ~55.0 MiB uncompressed:
+# 56.8 MB gaokao_math.db + ~0.9 MB static/JSON bundle, well below Vercel's 250 MB limit).
 
 普通高考/
 春季高考/
-latex_source/content/
-latex_source/index/
-latex_source/tools/
-latex_source/img/
-latex_source/img_repaint/
+latex_source/
+question_bank/all_questions_summary.json
+question_bank/audit_labels/
+analysis/GAOKAO_MATH_COMPREHENSIVE_ANALYSIS.md
+web_system/
+data_overrides/
 scripts/
+tests/
+docs/
 data/
+node_modules/
+package.json
+package-lock.json
 generated_paper_demo.md
+README*.md
+LICENSE
 .git/
 .github/
 .DS_Store

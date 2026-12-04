@@ -2,770 +2,970 @@
 # -*- coding: utf-8 -*-
 
 """
-High-performance Gaokao Math Question Bank Server (1952-2026)
-Provides RESTful APIs for question search, smart paper composition,
-analytics queries, and serves the interactive Web platform and assets.
+Hardened Gaokao Math Question Bank Server (1952-2026)
+Provides RESTful APIs for question search, smart paper composition, similar-question
+replacement, analytics queries, and hardened local static asset serving from public/.
 """
 
-import os
-import sys
+import argparse
+from contextlib import closing
+import hashlib
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
-import sqlite3
-import urllib.parse
-from http.server import HTTPServer, SimpleHTTPRequestHandler
+import mimetypes
+import os
+from pathlib import Path
 import socket
+import sys
+import threading
+import urllib.parse
+from typing import Any, Dict, List, Optional, Tuple
 
-WORKSPACE = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(WORKSPACE, "question_bank", "gaokao_math.db")
-WEB_DIR = os.path.join(WORKSPACE, "web_system")
-PUBLIC_DIR = os.path.join(WORKSPACE, "public")
-ANALYSIS_JSON = os.path.join(WORKSPACE, "analysis", "gaokao_analysis_data.json")
-CATALOG_JSON = os.path.join(WORKSPACE, "question_bank", "catalog.json")
-IMG_DIR = os.path.join(WORKSPACE, "latex_source", "img")
-IMG_REPAINT_DIR = os.path.join(WORKSPACE, "latex_source", "img_repaint")
+WORKSPACE = Path(__file__).resolve().parent
+if str(WORKSPACE) not in sys.path:
+    sys.path.insert(0, str(WORKSPACE))
 
-# Build case-insensitive lookup table for canonical image paths
-IMAGE_CASE_MAP = {}
-if os.path.exists(IMG_DIR):
-    for root, dirs, files in os.walk(IMG_DIR):
-        for f in files:
-            full_p = os.path.join(root, f)
-            rel = os.path.relpath(full_p, IMG_DIR)
-            IMAGE_CASE_MAP[rel.lower()] = rel
+from gaokao_core.composer import compose_paper
+from gaokao_core.db import (
+    ANALYSIS_JSON,
+    CATALOG_JSON,
+    DB_PATH,
+    IMG_DIR,
+    IMG_REPAINT_DIR,
+    PUBLIC_DIR,
+    get_db,
+    get_schema_info,
+)
+from gaokao_core.repository import (
+    BadRequestError,
+    NotFoundError,
+    get_catalog_metadata_from_db,
+    get_health,
+    get_paper_detail,
+    get_question_by_uid,
+    get_similar_question,
+    list_papers,
+    parse_bool_filter,
+    parse_optional_int,
+    search_questions,
+)
+
+# Register reliable MIME types across platforms
+mimetypes.init()
+for _ext, _ctype in (
+    (".js", "application/javascript"),
+    (".mjs", "application/javascript"),
+    (".css", "text/css"),
+    (".svg", "image/svg+xml"),
+    (".webp", "image/webp"),
+    (".ico", "image/x-icon"),
+    (".woff2", "font/woff2"),
+    (".woff", "font/woff"),
+    (".json", "application/json"),
+    (".tex", "text/plain"),
+    (".md", "text/markdown"),
+):
+    mimetypes.add_type(_ctype, _ext)
+
+MAX_POST_BODY_BYTES = 65536
+FILE_STREAM_CHUNK_BYTES = 65536
+DEFAULT_SOCKET_TIMEOUT = 15
+CDN_BASE_URL = "https://cdn.jsdelivr.net/gh/CrazyRock114/gaokaoMath_gemini@main/latex_source"
+
+# Single authoritative API route registry:
+# route_key -> (allowed_methods, handler_method_name, accepts_query_dict)
+_API_ROUTE_SPECS: Dict[str, Tuple[frozenset, str, bool]] = {
+    "health": (frozenset({"GET", "HEAD", "OPTIONS"}), "handle_api_health", False),
+    "stats": (frozenset({"GET", "HEAD", "OPTIONS"}), "handle_api_stats", False),
+    "analysis": (frozenset({"GET", "HEAD", "OPTIONS"}), "handle_api_stats", False),
+    "catalog": (frozenset({"GET", "HEAD", "OPTIONS"}), "handle_api_catalog", False),
+    "papers": (frozenset({"GET", "HEAD", "OPTIONS"}), "handle_api_papers", True),
+    "paper": (frozenset({"GET", "HEAD", "OPTIONS"}), "handle_api_paper_detail", True),
+    "paper_detail": (frozenset({"GET", "HEAD", "OPTIONS"}), "handle_api_paper_detail", True),
+    "questions": (frozenset({"GET", "HEAD", "OPTIONS"}), "handle_api_questions", True),
+    "question": (frozenset({"GET", "HEAD", "OPTIONS"}), "handle_api_single_question", True),
+    "question/similar": (frozenset({"GET", "HEAD", "OPTIONS"}), "handle_api_similar_question", True),
+    "similar": (frozenset({"GET", "HEAD", "OPTIONS"}), "handle_api_similar_question", True),
+    "compose": (frozenset({"POST", "OPTIONS"}), "handle_api_compose", False),
+}
+
+ALLOWED_API_ROUTES = frozenset(_API_ROUTE_SPECS.keys())
+
+_VERCEL_ENTRYPOINT_PATHS = frozenset({"/api/index.py", "/api/index", "/api"})
 
 
-def get_db():
-    """Connect to SQLite database in read-only mode for zero lock/journal issues."""
+def _build_case_map(base_dir: Path) -> Dict[str, str]:
+    """Build case-insensitive lookup table (lowercase POSIX relpath -> canonical relpath)."""
+    case_map: Dict[str, str] = {}
+    if not base_dir.is_dir():
+        return case_map
+    base_str = str(base_dir)
+    for root, _dirs, files in os.walk(base_str):
+        for fname in files:
+            full_p = os.path.join(root, fname)
+            rel = os.path.relpath(full_p, base_str).replace(os.sep, "/")
+            case_map[rel.lower()] = rel
+    return case_map
+
+
+_IMAGE_CASE_MAP_LOCK = threading.Lock()
+_image_case_map: Optional[Dict[str, str]] = None
+_image_repaint_case_map: Optional[Dict[str, str]] = None
+
+
+def get_image_case_map() -> Dict[str, str]:
+    """Lazily build and cache the case-insensitive lookup map for IMG_DIR."""
+    global _image_case_map
+    cached = _image_case_map
+    if cached is not None:
+        return cached
+    with _IMAGE_CASE_MAP_LOCK:
+        if _image_case_map is None:
+            _image_case_map = _build_case_map(IMG_DIR)
+        return _image_case_map
+
+
+def get_image_repaint_case_map() -> Dict[str, str]:
+    """Lazily build and cache the case-insensitive lookup map for IMG_REPAINT_DIR."""
+    global _image_repaint_case_map
+    cached = _image_repaint_case_map
+    if cached is not None:
+        return cached
+    with _IMAGE_CASE_MAP_LOCK:
+        if _image_repaint_case_map is None:
+            _image_repaint_case_map = _build_case_map(IMG_REPAINT_DIR)
+        return _image_repaint_case_map
+
+
+def __getattr__(name: str) -> Any:
+    if name == "IMAGE_CASE_MAP":
+        return get_image_case_map()
+    if name == "IMAGE_REPAINT_CASE_MAP":
+        return get_image_repaint_case_map()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+# Thread-safe in-memory JSON payload caches keyed by file mtime_ns + size
+_JSON_CACHE_LOCK = threading.Lock()
+_JSON_CACHE: Dict[str, Tuple[tuple, bytes, str]] = {}
+
+
+def _stat_key(path: Path) -> Tuple[int, int]:
+    st = path.stat()
+    return (st.st_mtime_ns, st.st_size)
+
+
+def _compute_etag(payload: bytes) -> str:
+    return f'"{hashlib.sha256(payload).hexdigest()[:16]}"'
+
+
+def _etag_matches(if_none_match: Optional[str], current_etag: str) -> bool:
+    """RFC 9110 weak-comparison check for If-None-Match header."""
+    if not if_none_match:
+        return False
+    norm_current = current_etag.strip()
+    if norm_current.startswith("W/"):
+        norm_current = norm_current[2:].strip()
+
+    for raw_tag in if_none_match.split(","):
+        tag = raw_tag.strip()
+        if tag == "*":
+            return True
+        if tag.startswith("W/"):
+            tag = tag[2:].strip()
+        if tag == norm_current:
+            return True
+    return False
+
+
+def _load_cached_analysis_json() -> Tuple[bytes, str]:
+    """Load and cache analysis/gaokao_analysis_data.json keyed by mtime_ns."""
+    if not ANALYSIS_JSON.is_file():
+        raise NotFoundError("Analysis data not found")
+    key = _stat_key(ANALYSIS_JSON)
+    with _JSON_CACHE_LOCK:
+        cached = _JSON_CACHE.get("analysis")
+        if cached and cached[0] == key:
+            return cached[1], cached[2]
+
+    with open(ANALYSIS_JSON, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+    etag = _compute_etag(body)
+
+    with _JSON_CACHE_LOCK:
+        _JSON_CACHE["analysis"] = (key, body, etag)
+    return body, etag
+
+
+def _load_cached_catalog_json() -> Tuple[bytes, str]:
+    """
+    Load and cache question_bank/catalog.json keyed by (catalog_mtime_ns, db_mtime_ns).
+    Dynamically enriches metadata from SQLite if tracks/sections/question_types/years
+    or any DB provinces/categories are missing.
+    """
+    cat_key = _stat_key(CATALOG_JSON) if CATALOG_JSON.is_file() else (0, 0)
+    db_key = _stat_key(DB_PATH) if DB_PATH.is_file() else (0, 0)
+    cache_key = (cat_key, db_key)
+
+    with _JSON_CACHE_LOCK:
+        cached = _JSON_CACHE.get("catalog")
+        if cached and cached[0] == cache_key:
+            return cached[1], cached[2]
+
+    if CATALOG_JSON.is_file():
+        with open(CATALOG_JSON, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if not isinstance(data, dict):
+            data = {}
+    else:
+        data = {}
+
+    existing_meta = data.get("metadata") if isinstance(data.get("metadata"), dict) else {}
+    with closing(get_db()) as conn:
+        enriched_meta = get_catalog_metadata_from_db(conn, existing_meta)
+        data["metadata"] = enriched_meta
+        if "papers" not in data or not isinstance(data["papers"], list):
+            data["papers"] = list_papers(conn)["papers"]
+
+    body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+    etag = _compute_etag(body)
+
+    with _JSON_CACHE_LOCK:
+        _JSON_CACHE["catalog"] = (cache_key, body, etag)
+    return body, etag
+
+
+def _validate_decoded_rel_segments(decoded_rel: str, *, allow_leading_slash: bool = False) -> Optional[str]:
+    """
+    Validate and normalize an already-decoded relative path for static/image routes.
+    Rejects null bytes, backslashes, control chars, traversal ('..'), scheme injection,
+    and disallowed leading slashes. Returns clean POSIX relative path or None.
+    """
+    if not decoded_rel or "\x00" in decoded_rel or "\\" in decoded_rel:
+        return None
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in decoded_rel):
+        return None
+    if not allow_leading_slash and decoded_rel.startswith("/"):
+        return None
+
+    cleaned = decoded_rel.lstrip("/") if allow_leading_slash else decoded_rel
+    if not cleaned:
+        return None
+
+    segments = cleaned.split("/")
+    safe_segments: List[str] = []
+    for seg in segments:
+        if seg in ("", ".", ".."):
+            return None
+        if ":" in seg:
+            return None
+        safe_segments.append(seg)
+    return "/".join(safe_segments)
+
+
+def _validate_clean_rel_segments(raw_rel: str, *, allow_leading_slash: bool = False) -> Optional[str]:
+    """
+    Unquote a URL-encoded relative path ONCE and validate/normalize its segments.
+    Rejects null bytes, backslashes, control chars, traversal ('..'), scheme injection,
+    and disallowed leading slashes. Returns clean POSIX relative path or None.
+    """
+    if not raw_rel or "\x00" in raw_rel or "\\" in raw_rel:
+        return None
+    if not allow_leading_slash and raw_rel.startswith("/"):
+        return None
+
+    # Unquote safely once and validate decoded segments
+    unquoted = urllib.parse.unquote(raw_rel)
+    return _validate_decoded_rel_segments(unquoted, allow_leading_slash=allow_leading_slash)
+
+
+def resolve_safe_path(
+    base_dir: Path,
+    raw_rel: str,
+    *,
+    case_map: Optional[Dict[str, str]] = None,
+    allow_leading_slash: bool = False,
+) -> Tuple[Optional[Path], bool, Optional[str]]:
+    """
+    Safely resolve a relative path inside base_dir using os.path.realpath() and
+    os.path.commonpath() containment verification.
+
+    Returns: (resolved_file_path, is_directory, canonical_clean_rel)
+      - resolved_file_path is a Path iff the target is an existing regular file strictly inside base_dir.
+      - is_directory is True if target exists inside base_dir as a directory (must return 404, not redirect).
+      - canonical_clean_rel is non-None only when raw_rel passed all path validation checks.
+    """
+    clean_rel = _validate_clean_rel_segments(raw_rel, allow_leading_slash=allow_leading_slash)
+    if clean_rel is None:
+        return (None, False, None)
+
+    canonical_rel = case_map.get(clean_rel.lower(), clean_rel) if case_map is not None else clean_rel
+    # Re-verify canonical_rel without unquoting a second time
+    if _validate_decoded_rel_segments(canonical_rel, allow_leading_slash=False) is None:
+        return (None, False, None)
+
+    base_real = os.path.realpath(str(base_dir))
+    candidate = os.path.join(base_real, *canonical_rel.split("/"))
+    target_real = os.path.realpath(candidate)
+
     try:
-        conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
-    except Exception:
-        conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    return conn
+        common = os.path.commonpath([base_real, target_real])
+    except ValueError:
+        return (None, False, None)
 
-class GaokaoMathHandler(SimpleHTTPRequestHandler):
-    def end_headers(self):
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
-        super().end_headers()
+    if common != base_real or target_real == base_real:
+        return (None, False, None)
 
-    def do_OPTIONS(self):
-        self.send_response(200)
-        self.end_headers()
+    if os.path.isdir(target_real):
+        return (None, True, canonical_rel)
+    if os.path.isfile(target_real):
+        return (Path(target_real), False, canonical_rel)
+    return (None, False, canonical_rel)
 
-    def do_HEAD(self):
-        self.do_GET()
 
-    def do_GET(self):
-        # Resolve real path considering reverse proxy or Vercel serverless rewrites
-        req_uri = self.headers.get("x-matched-path") or self.headers.get("x-forwarded-uri") or self.path
-        parsed = urllib.parse.urlparse(req_uri)
-        path = parsed.path
-        
-        # Merge query params from self.path and x-forwarded uri
-        query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
-        if not query and parsed.query:
-            query = urllib.parse.parse_qs(parsed.query)
+def build_safe_cdn_redirect_url(subdir: str, clean_rel: str) -> Optional[str]:
+    """
+    Construct a validated jsDelivr redirect URL for missing local images.
+    Expects an already-decoded clean_rel (never double-unquotes) and rejects
+    any traversal, '@', scheme injection, query/fragment injection, '%', or control chars.
+    """
+    validated = _validate_decoded_rel_segments(clean_rel, allow_leading_slash=False)
+    if not validated:
+        return None
+    segments = validated.split("/")
+    quoted_segments: List[str] = []
+    for seg in segments:
+        if any(bad in seg for bad in ("@", "?", "#", "\\", "\x00", "%")):
+            return None
+        quoted_segments.append(urllib.parse.quote(seg, safe="-_.~"))
+    return f"{CDN_BASE_URL}/{subdir}/{'/'.join(quoted_segments)}"
 
-        # Handle Vercel rewrite mapping via __route__ query parameter
-        if "__route__" in query:
-            route_val = query.get("__route__", [""])[0]
-            if route_val:
-                path = "/api/" + route_val.lstrip("/")
-        elif path in ["/api/index.py", "/api/index", "/api"]:
-            route_val = query.get("route", [""])[0]
-            if route_val:
-                path = "/api/" + route_val.lstrip("/")
 
-        # API: /api/stats & /api/analysis
-        if path in ["/api/stats", "/api/analysis"]:
-            self.handle_api_stats()
-            return
+def _guess_content_type(file_path: Path) -> str:
+    ctype, _enc = mimetypes.guess_type(str(file_path))
+    if not ctype:
+        ctype = "application/octet-stream"
+    if ctype.startswith("text/") or ctype in ("application/javascript", "application/json"):
+        if "charset=" not in ctype:
+            ctype = f"{ctype}; charset=utf-8"
+    return ctype
 
-        # API: /api/catalog
-        if path == "/api/catalog":
-            self.handle_api_catalog()
-            return
 
-        # API: /api/questions
-        if path == "/api/questions":
-            self.handle_api_questions(query)
-            return
+def _parse_int_param(
+    query: Dict[str, List[str]],
+    name: str,
+    *,
+    default: Optional[int] = None,
+    ignore_tokens: Tuple[str, ...] = (),
+) -> Optional[int]:
+    """Parse an integer query parameter strictly via shared repository bounds validator."""
+    values = query.get(name)
+    if not values:
+        return default
+    return parse_optional_int(str(values[0]), name, default=default, ignore_tokens=ignore_tokens)
 
-        # API: /api/papers
-        if path == "/api/papers":
-            self.handle_api_papers(query)
-            return
 
-        # API: /api/paper_detail & /api/paper
-        if path in ["/api/paper_detail", "/api/paper"]:
-            self.handle_api_paper_detail(query)
-            return
+class GaokaoAPIHandler(BaseHTTPRequestHandler):
+    """
+    API-only HTTP request handler (used directly by Vercel api/index.py and subclassed
+    by GaokaoMathHandler for local static serving).
+    Exposes ZERO static file routes and ignores client-spoofable routing headers.
+    """
 
-        # API: /api/question
-        if path == "/api/question":
-            self.handle_api_single_question(query)
-            return
+    timeout = DEFAULT_SOCKET_TIMEOUT
+    protocol_version = "HTTP/1.1"
+    _allow_root_route_param = True
 
-        # Static assets: /img/...
-        if path.startswith("/img/"):
-            rel_img = path[5:].lstrip("/")  # remove /img/
-            canonical_rel = IMAGE_CASE_MAP.get(rel_img.lower(), rel_img)
-            local_path = os.path.join(IMG_DIR, canonical_rel)
-            if os.path.exists(local_path):
-                self.serve_file(local_path)
+    def _resolve_request(self) -> Tuple[str, Dict[str, List[str]], bool]:
+        """
+        Parse ONLY self.path (never trusting X-Matched-Path / X-Forwarded-Uri).
+        Honors ?__route__= ONLY via explicit allowlist on Vercel API entrypoints,
+        merging all query parameters cleanly without dropping any.
+
+        Returns: (resolved_path, merged_query, route_rejected)
+        """
+        parsed = urllib.parse.urlsplit(self.path)
+        raw_path = parsed.path or "/"
+        query = urllib.parse.parse_qs(parsed.query, keep_blank_values=False)
+
+        is_entrypoint = raw_path in _VERCEL_ENTRYPOINT_PATHS or (
+            self._allow_root_route_param and raw_path == "/" and ("__route__" in query or "route" in query)
+        )
+        if is_entrypoint:
+            route_raw = ""
+            if "__route__" in query and query["__route__"]:
+                route_raw = query["__route__"][0]
+            elif "route" in query and query["route"]:
+                route_raw = query["route"][0]
+
+            if not route_raw:
+                return (raw_path, query, True)
+
+            # Merge any embedded query params if proxy concatenated ? inside __route__
+            if "?" in route_raw:
+                route_part, extra_qs = route_raw.split("?", 1)
+                extra_params = urllib.parse.parse_qs(extra_qs, keep_blank_values=False)
+                for k, vals in extra_params.items():
+                    if k not in query:
+                        query[k] = vals
+                    else:
+                        query[k].extend(vals)
             else:
-                # Redirect to jsDelivr CDN using canonical casing
-                cdn_url = f"https://cdn.jsdelivr.net/gh/CrazyRock114/gaokaoMath_gemini@main/latex_source/img/{canonical_rel}"
-                self.send_response(307)
-                self.send_header("Location", cdn_url)
-                self.send_header("Cache-Control", "public, max-age=31536000, immutable")
-                self.end_headers()
-            return
+                route_part = route_raw
 
-        # Static assets: /img_repaint/...
-        if path.startswith("/img_repaint/"):
-            rel_img = path[13:]  # remove /img_repaint/
-            local_path = os.path.join(IMG_REPAINT_DIR, rel_img)
-            if os.path.exists(local_path):
-                self.serve_file(local_path)
-            else:
-                # Redirect to jsDelivr CDN
-                cdn_url = f"https://cdn.jsdelivr.net/gh/CrazyRock114/gaokaoMath_gemini@main/latex_source/img_repaint/{rel_img}"
-                self.send_response(307)
-                self.send_header("Location", cdn_url)
-                self.send_header("Cache-Control", "public, max-age=31536000, immutable")
-                self.end_headers()
-            return
+            route_clean = urllib.parse.unquote(route_part).strip().strip("/")
+            if route_clean not in ALLOWED_API_ROUTES:
+                return (f"/api/{route_clean}", query, True)
+            return (f"/api/{route_clean}", query, False)
 
-        # Static Web System files
-        if path == "/" or path == "/index.html":
-            idx = os.path.join(PUBLIC_DIR, "index.html") if os.path.exists(os.path.join(PUBLIC_DIR, "index.html")) else os.path.join(WEB_DIR, "index.html")
-            self.serve_file(idx, content_type="text/html; charset=utf-8")
-            return
-        
-        if path in ["/app.js", "/style.css"]:
-            fname = path[1:]
-            local_path = os.path.join(PUBLIC_DIR, fname) if os.path.exists(os.path.join(PUBLIC_DIR, fname)) else os.path.join(WEB_DIR, fname)
-            ctype = "application/javascript" if fname.endswith(".js") else "text/css"
-            self.serve_file(local_path, content_type=ctype)
-            return
+        # Normalize trailing slash on /api/* paths
+        if raw_path.startswith("/api/") and len(raw_path) > 5 and raw_path.endswith("/"):
+            raw_path = raw_path.rstrip("/")
 
-        # Fallback to public or web_system directory
-        for base in [PUBLIC_DIR, WEB_DIR]:
-            target = os.path.join(base, path.lstrip("/"))
-            if os.path.exists(target) and os.path.isfile(target):
-                self.serve_file(target)
-                return
+        return (raw_path, query, False)
 
-        self.send_error(404, f"File not found: {path}")
+    def _send_security_headers(self, *, is_api: bool) -> None:
+        self.send_header("X-Content-Type-Options", "nosniff")
+        if is_api:
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, HEAD, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, If-None-Match")
 
-    def do_POST(self):
-        req_uri = self.headers.get("x-matched-path") or self.headers.get("x-forwarded-uri") or self.path
-        parsed = urllib.parse.urlparse(req_uri)
-        path = parsed.path
-        query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
-        if not query and parsed.query:
-            query = urllib.parse.parse_qs(parsed.query)
+    def _write_body_if_allowed(self, body: bytes) -> None:
+        """Obey RFC 9110: HEAD responses MUST transmit 0 body bytes."""
+        if self.command != "HEAD" and body:
+            self.wfile.write(body)
 
-        if "__route__" in query:
-            route_val = query.get("__route__", [""])[0]
-            if route_val:
-                path = "/api/" + route_val.lstrip("/")
-        elif path in ["/api/index.py", "/api/index", "/api"]:
-            route_val = query.get("route", [""])[0]
-            if route_val:
-                path = "/api/" + route_val.lstrip("/")
-
-        if path == "/api/compose":
-            self.handle_api_compose()
-            return
-        self.send_error(404, "Not Found")
-
-    def serve_file(self, file_path, content_type=None):
-        if not os.path.exists(file_path) or not os.path.isfile(file_path):
-            self.send_error(404, f"Resource not found: {file_path}")
-            return
-        
-        try:
-            with open(file_path, "rb") as f:
-                data = f.read()
-            self.send_response(200)
-            if content_type:
-                self.send_header("Content-Type", content_type)
-            else:
-                if file_path.endswith(".png"):
-                    self.send_header("Content-Type", "image/png")
-                elif file_path.endswith(".jpg") or file_path.endswith(".jpeg"):
-                    self.send_header("Content-Type", "image/jpeg")
-                elif file_path.endswith(".svg"):
-                    self.send_header("Content-Type", "image/svg+xml")
-                elif file_path.endswith(".json"):
-                    self.send_header("Content-Type", "application/json; charset=utf-8")
-                elif file_path.endswith(".tex"):
-                    self.send_header("Content-Type", "text/plain; charset=utf-8")
-                else:
-                    self.send_header("Content-Type", "application/octet-stream")
-            self.send_header("Content-Length", str(len(data)))
-            self.end_headers()
-            self.wfile.write(data)
-        except Exception as e:
-            self.send_error(500, f"Error reading file: {e}")
-
-    def send_json(self, data, status=200):
+    def send_json(
+        self,
+        data: Any,
+        status: int = 200,
+        *,
+        extra_headers: Optional[Dict[str, str]] = None,
+        is_api: bool = True,
+    ) -> None:
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-
-    def handle_api_stats(self):
         try:
-            if os.path.exists(ANALYSIS_JSON):
-                with open(ANALYSIS_JSON, "r", encoding="utf-8") as f:
-                    data = json.load(f)
-                self.send_json(data)
-            else:
-                self.send_json({"error": "Analysis data not found"}, status=404)
-        except Exception as e:
-            self.send_json({"error": str(e)}, status=500)
+            self.send_response(status)
+            self._send_security_headers(is_api=is_api)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            if extra_headers:
+                for k, v in extra_headers.items():
+                    self.send_header(k, v)
+            self.end_headers()
+            self._write_body_if_allowed(body)
+        except (BrokenPipeError, ConnectionResetError):
+            self.close_connection = True
 
-    def handle_api_catalog(self):
+    def send_cached_json(self, body: bytes, etag: str, *, max_age: int = 300) -> None:
         try:
-            if os.path.exists(CATALOG_JSON):
-                with open(CATALOG_JSON, "r", encoding="utf-8") as f:
-                    data = json.load(f)
-                self.send_json(data)
-            else:
-                self.send_json({"error": "Catalog not found"}, status=404)
-        except Exception as e:
-            self.send_json({"error": str(e)}, status=500)
-
-    def handle_api_papers(self, query):
-        try:
-            year = query.get("year", [""])[0]
-            province = query.get("province", [""])[0]
-            track = query.get("track", [""])[0]
-            keyword = query.get("keyword", [""])[0]
-
-            conn = get_db()
-            c = conn.cursor()
-
-            conditions = []
-            params = []
-
-            if year and year != "全部" and year != "0":
-                conditions.append("year = ?")
-                params.append(int(year))
-            if province and province != "全部":
-                conditions.append("province = ?")
-                params.append(province)
-            if track and track != "全部":
-                conditions.append("track = ?")
-                params.append(track)
-            if keyword:
-                conditions.append("(paper_name LIKE ? OR file_path LIKE ?)")
-                params.extend([f"%{keyword}%", f"%{keyword}%"])
-
-            where_clause = (" WHERE " + " AND ".join(conditions)) if conditions else ""
-            c.execute(f"""
-            SELECT paper_id, year, province, paper_name, track, paper_type, file_path, total_questions, total_score
-            FROM papers
-            {where_clause}
-            ORDER BY year DESC, province ASC, paper_name ASC
-            """, params)
-
-            rows = c.fetchall()
-            papers = [dict(r) for r in rows]
-            conn.close()
-
-            self.send_json({"total": len(papers), "papers": papers})
-        except Exception as e:
-            self.send_json({"error": str(e)}, status=500)
-
-    def handle_api_paper_detail(self, query):
-        try:
-            paper_id = query.get("paper_id", [""])[0] or query.get("id", [""])[0]
-            if not paper_id:
-                self.send_json({"error": "Missing paper_id"}, status=400)
+            if _etag_matches(self.headers.get("If-None-Match"), etag):
+                self.send_response(304)
+                self._send_security_headers(is_api=True)
+                self.send_header("ETag", etag)
+                self.send_header("Cache-Control", f"public, max-age={max_age}")
+                self.end_headers()
                 return
 
-            conn = get_db()
-            c = conn.cursor()
+            self.send_response(200)
+            self._send_security_headers(is_api=True)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("ETag", etag)
+            self.send_header("Cache-Control", f"public, max-age={max_age}")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self._write_body_if_allowed(body)
+        except (BrokenPipeError, ConnectionResetError):
+            self.close_connection = True
 
-            c.execute("SELECT * FROM papers WHERE paper_id = ?", (paper_id,))
-            p = c.fetchone()
-            if not p:
-                conn.close()
-                self.send_json({"error": "Paper not found"}, status=404)
+    def send_plain_error(self, status: int, message: str, *, is_api: bool = False) -> None:
+        if is_api:
+            self.send_json({"error": message}, status=status, is_api=True)
+            return
+        body = (message + "\n").encode("utf-8")
+        try:
+            self.send_response(status)
+            self._send_security_headers(is_api=False)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self._write_body_if_allowed(body)
+        except (BrokenPipeError, ConnectionResetError):
+            self.close_connection = True
+
+    def do_OPTIONS(self) -> None:
+        path, _query, route_rejected = self._resolve_request()
+        route_key = path[5:] if path.startswith("/api/") else ""
+        spec = _API_ROUTE_SPECS.get(route_key)
+        if not route_rejected and spec is not None and "OPTIONS" in spec[0]:
+            try:
+                self.send_response(200)
+                self._send_security_headers(is_api=True)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+            except (BrokenPipeError, ConnectionResetError):
+                self.close_connection = True
+            return
+        self.send_plain_error(405, "Method not allowed", is_api=False)
+
+    def do_HEAD(self) -> None:
+        self._handle_get_or_head()
+
+    def do_GET(self) -> None:
+        self._handle_get_or_head()
+
+    def _handle_get_or_head(self) -> None:
+        path, query, route_rejected = self._resolve_request()
+        if route_rejected:
+            self.send_json({"error": "Not found"}, status=404, is_api=True)
+            return
+
+        if path.startswith("/api/"):
+            self._dispatch_api_get(path, query)
+            return
+
+        self._handle_non_api_get(path)
+
+    def _handle_non_api_get(self, path: str) -> None:
+        """API-only handler rejects all non-API paths cleanly with 404."""
+        self.send_json({"error": "Not found"}, status=404, is_api=False)
+
+    def _run_api_endpoint(self, path: str, action: Any) -> None:
+        """Execute an API endpoint handler with uniform error-to-JSON translation."""
+        try:
+            action()
+        except _PayloadTooLargeError as exc:
+            self.close_connection = True
+            self.send_json({"error": str(exc)}, status=413)
+        except BadRequestError as exc:
+            self.send_json({"error": str(exc)}, status=400)
+        except NotFoundError as exc:
+            self.send_json({"error": str(exc)}, status=404)
+        except FileNotFoundError:
+            self.send_json({"error": "Service data unavailable"}, status=503)
+        except (BrokenPipeError, ConnectionResetError):
+            self.close_connection = True
+        except Exception as exc:
+            self.log_error("API %s error on %s: %s", self.command, path, type(exc).__name__)
+            self.send_json({"error": "Internal server error"}, status=500)
+
+    def _dispatch_api_get(self, path: str, query: Dict[str, List[str]]) -> None:
+        route_key = path[5:] if path.startswith("/api/") else ""
+        spec = _API_ROUTE_SPECS.get(route_key)
+        if spec is None or "GET" not in spec[0]:
+            self.send_json({"error": "API route not found"}, status=404)
+            return
+        handler_fn = getattr(self, spec[1])
+        if spec[2]:
+            self._run_api_endpoint(path, lambda: handler_fn(query))
+        else:
+            self._run_api_endpoint(path, handler_fn)
+
+    def do_POST(self) -> None:
+        path, _query, route_rejected = self._resolve_request()
+        route_key = path[5:] if path.startswith("/api/") else ""
+        spec = _API_ROUTE_SPECS.get(route_key)
+        if route_rejected or spec is None or "POST" not in spec[0]:
+            self.close_connection = True
+            is_api = path.startswith("/api/")
+            self.send_plain_error(404, "Not found", is_api=is_api)
+            return
+
+        handler_fn = getattr(self, spec[1])
+        self._run_api_endpoint(path, handler_fn)
+
+    def handle_api_compose(self) -> None:
+        payload = self._read_json_body()
+        with closing(get_db()) as conn:
+            schema = get_schema_info(conn)
+            result = compose_paper(conn, payload, schema_info=schema)
+        self.send_json(result, status=200)
+
+    def _read_json_body(self) -> Dict[str, Any]:
+        """Strictly validate Content-Length (0 < n <= 65536), detect short reads, and parse JSON object body."""
+        cl_headers = self.headers.get_all("Content-Length", [])
+        if not cl_headers:
+            self.close_connection = True
+            raise BadRequestError("Missing Content-Length header")
+        if len(cl_headers) > 1:
+            self.close_connection = True
+            raise BadRequestError("Duplicate Content-Length header")
+        raw_len = cl_headers[0]
+        try:
+            content_length = int(raw_len.strip())
+        except ValueError as exc:
+            self.close_connection = True
+            raise BadRequestError("Invalid Content-Length header") from exc
+
+        if content_length < 0:
+            self.close_connection = True
+            raise BadRequestError("Invalid Content-Length header")
+        if content_length > MAX_POST_BODY_BYTES:
+            self.close_connection = True
+            raise _PayloadTooLargeError(f"Request body exceeds maximum size of {MAX_POST_BODY_BYTES} bytes")
+        if content_length == 0:
+            raise BadRequestError("Request body must be a non-empty JSON object")
+
+        post_data = self.rfile.read(content_length)
+        if len(post_data) != content_length:
+            self.close_connection = True
+            raise BadRequestError("Incomplete request body")
+        try:
+            decoded = post_data.decode("utf-8")
+            parsed = json.loads(decoded)
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise BadRequestError("Malformed JSON request body") from exc
+
+        if not isinstance(parsed, dict):
+            raise BadRequestError("Request body must be a JSON object")
+        return parsed
+
+    def handle_api_health(self) -> None:
+        try:
+            with closing(get_db()) as conn:
+                data = get_health(conn)
+            self.send_json(data, status=200)
+        except FileNotFoundError:
+            self.send_json({"status": "error", "error": "Database unavailable"}, status=503)
+
+    def handle_api_stats(self) -> None:
+        body, etag = _load_cached_analysis_json()
+        self.send_cached_json(body, etag)
+
+    def handle_api_catalog(self) -> None:
+        body, etag = _load_cached_catalog_json()
+        self.send_cached_json(body, etag)
+
+    def handle_api_papers(self, query: Dict[str, List[str]]) -> None:
+        year = _parse_int_param(query, "year", default=None, ignore_tokens=("全部", "0"))
+        province = query.get("province", [""])[0].strip()
+        track = query.get("track", [""])[0].strip()
+        keyword = query.get("keyword", [""])[0].strip()
+        limit = _parse_int_param(query, "limit", default=None)
+        offset = _parse_int_param(query, "offset", default=None)
+
+        with closing(get_db()) as conn:
+            data = list_papers(
+                conn,
+                year=year,
+                province=province,
+                track=track,
+                keyword=keyword,
+                limit=limit,
+                offset=offset,
+            )
+        self.send_json(data, status=200)
+
+    def handle_api_paper_detail(self, query: Dict[str, List[str]]) -> None:
+        paper_id = (query.get("paper_id", [""])[0] or query.get("id", [""])[0]).strip()
+        if not paper_id:
+            raise BadRequestError("Missing paper_id")
+
+        with closing(get_db()) as conn:
+            schema = get_schema_info(conn)
+            data = get_paper_detail(conn, paper_id, schema_info=schema)
+        self.send_json(data, status=200)
+
+    def handle_api_questions(self, query: Dict[str, List[str]]) -> None:
+        year = _parse_int_param(query, "year", default=None, ignore_tokens=("全部", "0"))
+        year_min = _parse_int_param(query, "year_min", default=1952)
+        year_max = _parse_int_param(query, "year_max", default=2026)
+        limit = _parse_int_param(query, "limit", default=20)
+        offset = _parse_int_param(query, "offset", default=0)
+
+        has_image_raw = query.get("has_image", [None])[0]
+        has_image = parse_bool_filter(has_image_raw, param_name="has_image")
+
+        with closing(get_db()) as conn:
+            schema = get_schema_info(conn)
+            data = search_questions(
+                conn,
+                year=year,
+                year_min=int(year_min if year_min is not None else 1952),
+                year_max=int(year_max if year_max is not None else 2026),
+                province=query.get("province", [""])[0].strip(),
+                track=query.get("track", [""])[0].strip(),
+                section=query.get("section", [""])[0].strip(),
+                section_group=query.get("section_group", [""])[0].strip(),
+                question_type=query.get("question_type", [""])[0].strip(),
+                category=query.get("category", [""])[0].strip(),
+                difficulty=query.get("difficulty", [""])[0].strip(),
+                has_image=has_image,
+                keyword=query.get("keyword", [""])[0].strip(),
+                paper_id=query.get("paper_id", [""])[0].strip(),
+                uid=query.get("uid", [""])[0].strip(),
+                sort=query.get("sort", ["year_desc"])[0].strip(),
+                limit=int(limit if limit is not None else 20),
+                offset=int(offset if offset is not None else 0),
+                schema_info=schema,
+            )
+        self.send_json(data, status=200)
+
+    def handle_api_single_question(self, query: Dict[str, List[str]]) -> None:
+        uid = query.get("uid", [""])[0].strip()
+        if not uid:
+            raise BadRequestError("Missing uid")
+        with closing(get_db()) as conn:
+            schema = get_schema_info(conn)
+            data = get_question_by_uid(conn, uid, schema_info=schema)
+        self.send_json(data, status=200)
+
+    def handle_api_similar_question(self, query: Dict[str, List[str]]) -> None:
+        uid = query.get("uid", [""])[0].strip()
+        if not uid:
+            raise BadRequestError("Missing uid")
+
+        exclude_items: List[str] = []
+        for raw_exc in query.get("exclude", []):
+            for part in raw_exc.split(","):
+                cleaned = part.strip()
+                if cleaned:
+                    exclude_items.append(cleaned)
+        seed = _parse_int_param(query, "seed", default=None)
+
+        with closing(get_db()) as conn:
+            schema = get_schema_info(conn)
+            data = get_similar_question(
+                conn,
+                uid,
+                exclude=exclude_items,
+                seed=seed,
+                schema_info=schema,
+            )
+        self.send_json(data, status=200)
+
+
+class _PayloadTooLargeError(Exception):
+    """Internal sentinel for HTTP 413 Payload Too Large."""
+
+
+class GaokaoMathHandler(GaokaoAPIHandler):
+    """
+    Local development server handler extending GaokaoAPIHandler with hardened static
+    file serving strictly scoped to public/, latex_source/img/, and latex_source/img_repaint/.
+    Never falls back to web_system/ and never attaches CORS headers to static assets.
+    """
+
+    _allow_root_route_param = False
+
+    def _handle_non_api_get(self, path: str) -> None:
+        # 1. Image routes: /img/... and /img_repaint/...
+        if path.startswith("/img/"):
+            self._handle_image_route(
+                raw_rel=path[5:],
+                base_dir=IMG_DIR,
+                case_map=None,
+                cdn_subdir="img",
+            )
+            return
+
+        if path.startswith("/img_repaint/"):
+            self._handle_image_route(
+                raw_rel=path[13:],
+                base_dir=IMG_REPAINT_DIR,
+                case_map=None,
+                cdn_subdir="img_repaint",
+            )
+            return
+
+        # 2. Static web files strictly from PUBLIC_DIR (no web_system/ fallback)
+        if path in ("/", "/index.html"):
+            rel_target = "index.html"
+        else:
+            # Preserve raw path after single leading '/' so traversal like /../server.py is rejected
+            rel_target = path[1:] if path.startswith("/") else path
+
+        resolved, _is_dir, _clean_rel = resolve_safe_path(
+            PUBLIC_DIR,
+            rel_target,
+            case_map=None,
+            allow_leading_slash=False,
+        )
+        if resolved is None:
+            self.send_plain_error(404, "Resource not found", is_api=False)
+            return
+
+        self.serve_file(resolved, max_age=300)
+
+    def _handle_image_route(
+        self,
+        *,
+        raw_rel: str,
+        base_dir: Path,
+        case_map: Optional[Dict[str, str]] = None,
+        cdn_subdir: str,
+    ) -> None:
+        if case_map is None:
+            if cdn_subdir == "img" or base_dir == IMG_DIR:
+                case_map = get_image_case_map()
+            elif cdn_subdir == "img_repaint" or base_dir == IMG_REPAINT_DIR:
+                case_map = get_image_repaint_case_map()
+        resolved, is_dir, canonical_rel = resolve_safe_path(
+            base_dir,
+            raw_rel,
+            case_map=case_map,
+            allow_leading_slash=False,
+        )
+        if resolved is not None:
+            self.serve_file(resolved, max_age=3600)
+            return
+
+        # Reject invalid/traversal paths and existing directories with clean 404 (no redirect!)
+        if is_dir or canonical_rel is None:
+            self.send_plain_error(404, "Resource not found", is_api=False)
+            return
+
+        cdn_url = build_safe_cdn_redirect_url(cdn_subdir, canonical_rel)
+        if not cdn_url:
+            self.send_plain_error(404, "Resource not found", is_api=False)
+            return
+
+        try:
+            self.send_response(307)
+            self._send_security_headers(is_api=False)
+            self.send_header("Location", cdn_url)
+            self.send_header("Cache-Control", "public, max-age=3600")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+        except (BrokenPipeError, ConnectionResetError):
+            self.close_connection = True
+
+    def serve_file(self, file_path: Path, *, max_age: int = 300) -> None:
+        """Stream a verified static file safely with MIME type, ETag, and HEAD support."""
+        headers_sent = False
+        try:
+            st = file_path.stat()
+            if not file_path.is_file():
+                self.send_plain_error(404, "Resource not found", is_api=False)
                 return
 
-            paper_meta = dict(p)
-
-            c.execute("""
-            SELECT uid, paper_id, year, province, paper_name, track, paper_type,
-                   section, question_number, body, options_json, answer, solution,
-                   images_json, has_image, primary_category, subtags_json,
-                   methods_json, difficulty, score, adaptation_json
-            FROM questions
-            WHERE paper_id = ?
-            ORDER BY question_number ASC
-            """, (paper_id,))
-
-            rows = c.fetchall()
-            conn.close()
-
-            questions = []
-            total_score = 0
-            diff_counts = {"基础": 0, "中档": 0, "压轴": 0}
-
-            for r in rows:
-                score = r["score"] if r["score"] else 5
-                total_score += score
-                diff_counts[r["difficulty"]] = diff_counts.get(r["difficulty"], 0) + 1
-                questions.append({
-                    "uid": r["uid"],
-                    "paper_id": r["paper_id"],
-                    "year": r["year"],
-                    "province": r["province"],
-                    "paper_name": r["paper_name"],
-                    "track": r["track"],
-                    "paper_type": r["paper_type"],
-                    "section": r["section"],
-                    "question_number": r["question_number"],
-                    "body": r["body"],
-                    "options": json.loads(r["options_json"]) if r["options_json"] else [],
-                    "answer": r["answer"],
-                    "solution": r["solution"],
-                    "images": json.loads(r["images_json"]) if r["images_json"] else [],
-                    "has_image": bool(r["has_image"]),
-                    "category": r["primary_category"],
-                    "subtags": json.loads(r["subtags_json"]) if r["subtags_json"] else [],
-                    "methods": json.loads(r["methods_json"]) if r["methods_json"] else [],
-                    "difficulty": r["difficulty"],
-                    "score": score,
-                    "adaptation": json.loads(r["adaptation_json"]) if r["adaptation_json"] else {}
-                })
-
-            self.send_json({
-                "paper": paper_meta,
-                "total_questions": len(questions),
-                "total_score": total_score,
-                "difficulty_distribution": diff_counts,
-                "questions": questions
-            })
-        except Exception as e:
-            self.send_json({"error": str(e)}, status=500)
-
-    def handle_api_questions(self, query):
-        try:
-            exact_year = query.get("year", [""])[0]
-            if exact_year and exact_year != "全部" and exact_year != "0":
-                try:
-                    y_val = int(exact_year)
-                    year_min = y_val
-                    year_max = y_val
-                except ValueError:
-                    year_min = int(query.get("year_min", [1952])[0])
-                    year_max = int(query.get("year_max", [2026])[0])
-            else:
-                year_min = int(query.get("year_min", [1952])[0])
-                year_max = int(query.get("year_max", [2026])[0])
-            province = query.get("province", [""])[0]
-            track = query.get("track", [""])[0]
-            section = query.get("section", [""])[0]
-            category = query.get("category", [""])[0]
-            difficulty = query.get("difficulty", [""])[0]
-            has_image = query.get("has_image", [""])[0]
-            keyword = query.get("keyword", [""])[0]
-            paper_id = query.get("paper_id", [""])[0]
-            uid = query.get("uid", [""])[0]
-            limit = min(int(query.get("limit", [20])[0]), 100)
-            offset = int(query.get("offset", [0])[0])
-
-            conn = get_db()
-            c = conn.cursor()
-
-            conditions = ["year >= ?", "year <= ?"]
-            params = [year_min, year_max]
-
-            if uid:
-                conditions = ["uid = ?"]
-                params = [uid]
-            else:
-                if province and province != "全部":
-                    conditions.append("province = ?")
-                    params.append(province)
-                if track and track != "全部":
-                    conditions.append("track = ?")
-                    params.append(track)
-                if section and section != "全部":
-                    conditions.append("section LIKE ?")
-                    params.append(f"%{section}%")
-                if category and category != "全部":
-                    conditions.append("primary_category = ?")
-                    params.append(category)
-                if difficulty and difficulty != "全部":
-                    conditions.append("difficulty = ?")
-                    params.append(difficulty)
-                if has_image == "1":
-                    conditions.append("has_image = 1")
-                if paper_id:
-                    conditions.append("paper_id = ?")
-                    params.append(paper_id)
-                if keyword:
-                    conditions.append("(body LIKE ? OR answer LIKE ? OR solution LIKE ? OR subtags_json LIKE ? OR paper_name LIKE ?)")
-                    kw_pat = f"%{keyword}%"
-                    params.extend([kw_pat, kw_pat, kw_pat, kw_pat, kw_pat])
-
-            where_clause = " WHERE " + " AND ".join(conditions)
-
-            # Total count
-            c.execute(f"SELECT COUNT(*) FROM questions {where_clause}", params)
-            total_count = c.fetchone()[0]
-
-            # Fetch rows
-            c.execute(f"""
-            SELECT uid, paper_id, year, province, paper_name, track, paper_type,
-                   section, question_number, body, options_json, answer, solution,
-                   images_json, has_image, primary_category, subtags_json,
-                   methods_json, difficulty, score, adaptation_json
-            FROM questions
-            {where_clause}
-            ORDER BY year DESC, paper_id ASC, question_number ASC
-            LIMIT ? OFFSET ?
-            """, params + [limit, offset])
-
-            rows = c.fetchall()
-            results = []
-            for r in rows:
-                results.append({
-                    "uid": r["uid"],
-                    "paper_id": r["paper_id"],
-                    "year": r["year"],
-                    "province": r["province"],
-                    "paper_name": r["paper_name"],
-                    "track": r["track"],
-                    "paper_type": r["paper_type"],
-                    "section": r["section"],
-                    "question_number": r["question_number"],
-                    "body": r["body"],
-                    "options": json.loads(r["options_json"]) if r["options_json"] else [],
-                    "answer": r["answer"],
-                    "solution": r["solution"],
-                    "images": json.loads(r["images_json"]) if r["images_json"] else [],
-                    "has_image": bool(r["has_image"]),
-                    "category": r["primary_category"],
-                    "subtags": json.loads(r["subtags_json"]) if r["subtags_json"] else [],
-                    "methods": json.loads(r["methods_json"]) if r["methods_json"] else [],
-                    "difficulty": r["difficulty"],
-                    "score": r["score"],
-                    "adaptation": json.loads(r["adaptation_json"]) if r["adaptation_json"] else {}
-                })
-
-            conn.close()
-
-            self.send_json({
-                "total": total_count,
-                "limit": limit,
-                "offset": offset,
-                "questions": results
-            })
-
-        except Exception as e:
-            self.send_json({"error": str(e)}, status=500)
-
-    def handle_api_single_question(self, query):
-        try:
-            uid = query.get("uid", [""])[0]
-            if not uid:
-                self.send_json({"error": "Missing uid"}, status=400)
+            etag = f'W/"{st.st_mtime_ns:x}-{st.st_size:x}"'
+            if _etag_matches(self.headers.get("If-None-Match"), etag):
+                headers_sent = True
+                self.send_response(304)
+                self._send_security_headers(is_api=False)
+                self.send_header("ETag", etag)
+                self.send_header("Cache-Control", f"public, max-age={max_age}")
+                self.end_headers()
                 return
 
-            conn = get_db()
-            c = conn.cursor()
-
-            c.execute("""
-            SELECT uid, paper_id, year, province, paper_name, track, paper_type,
-                   section, question_number, body, options_json, answer, solution,
-                   images_json, has_image, primary_category, subtags_json,
-                   methods_json, difficulty, score, adaptation_json
-            FROM questions WHERE uid = ?
-            """, (uid,))
-            r = c.fetchone()
-            conn.close()
-
-            if not r:
-                self.send_json({"error": "Question not found"}, status=404)
-                return
-
-            data = {
-                "uid": r["uid"],
-                "paper_id": r["paper_id"],
-                "year": r["year"],
-                "province": r["province"],
-                "paper_name": r["paper_name"],
-                "track": r["track"],
-                "paper_type": r["paper_type"],
-                "section": r["section"],
-                "question_number": r["question_number"],
-                "body": r["body"],
-                "options": json.loads(r["options_json"]) if r["options_json"] else [],
-                "answer": r["answer"],
-                "solution": r["solution"],
-                "images": json.loads(r["images_json"]) if r["images_json"] else [],
-                "has_image": bool(r["has_image"]),
-                "category": r["primary_category"],
-                "subtags": json.loads(r["subtags_json"]) if r["subtags_json"] else [],
-                "methods": json.loads(r["methods_json"]) if r["methods_json"] else [],
-                "difficulty": r["difficulty"],
-                "score": r["score"],
-                "adaptation": json.loads(r["adaptation_json"]) if r["adaptation_json"] else {}
-            }
-            self.send_json(data)
-        except Exception as e:
-            self.send_json({"error": str(e)}, status=500)
-
-    def handle_api_compose(self):
-        try:
-            content_length = int(self.headers.get('Content-Length', 0))
-            post_data = self.rfile.read(content_length)
-            params = json.loads(post_data.decode('utf-8'))
-
-            preset = params.get("preset", "new_gaokao_standard")
-            target_year = params.get("year", 2026)
-
-            conn = get_db()
-            c = conn.cursor()
-
-            selected_questions = []
-
-            if preset == "full_paper":
-                # Load exact existing paper
-                paper_id = params.get("paper_id")
-                if not paper_id:
-                    # Pick 2026 national 1 as default
-                    c.execute("SELECT paper_id FROM papers WHERE year=2026 AND paper_name LIKE '%全国I%' LIMIT 1")
-                    row = c.fetchone()
-                    paper_id = row[0] if row else "P-2026-national_paper_1"
-
-                c.execute("""
-                SELECT uid, paper_id, year, province, paper_name, track, paper_type,
-                       section, question_number, body, options_json, answer, solution,
-                       images_json, has_image, primary_category, subtags_json,
-                       methods_json, difficulty, score, adaptation_json
-                FROM questions WHERE paper_id = ?
-                ORDER BY question_number ASC
-                """, (paper_id,))
-                rows = c.fetchall()
-            elif preset == "new_gaokao_standard":
-                # 8 单选 + 3 多选 + 3 填空 + 5 解答 (Total 19 questions, 150 points)
-                # Strict New Gaokao compliance:
-                # - Exact section match (never pull '选考题：解答题' or '附加题：解答题')
-                # - Balanced knowledge category distribution across all 6 core modules
-                import random
-                rows = []
-                used_uids = set()
-                mcq_cat_counts = {}
-
-                def fetch_one(sec, diff, cat=None, exclude_cats=None):
-                    q_conds = ["year >= 2020", "section = ?", "difficulty = ?", "body NOT LIKE '%选修%'"]
-                    q_params = [sec, diff]
-                    if cat:
-                        q_conds.append("primary_category = ?")
-                        q_params.append(cat)
-                    if exclude_cats:
-                        placeholders = ",".join(["?"] * len(exclude_cats))
-                        q_conds.append(f"primary_category NOT IN ({placeholders})")
-                        q_params.extend(list(exclude_cats))
-                    if used_uids:
-                        placeholders = ",".join(["?"] * len(used_uids))
-                        q_conds.append(f"uid NOT IN ({placeholders})")
-                        q_params.extend(list(used_uids))
-                    where_sql = " WHERE " + " AND ".join(q_conds)
-                    c.execute(f"""
-                    SELECT uid, paper_id, year, province, paper_name, track, paper_type,
-                           section, question_number, body, options_json, answer, solution,
-                           images_json, has_image, primary_category, subtags_json,
-                           methods_json, difficulty, score, adaptation_json
-                    FROM questions {where_sql}
-                    ORDER BY RANDOM() LIMIT 1
-                    """, q_params)
-                    row = c.fetchone()
-                    if not row and exclude_cats:
-                        return fetch_one(sec, diff, cat=cat, exclude_cats=None)
-                    if row:
-                        used_uids.add(row["uid"])
-                    return row
-
-                # 1. 8 Single Choice (4 基础, 3 中档, 1 压轴) with category cap (max 2 per category, distinct for first 6)
-                for mandatory_cat in ["集合与常用逻辑用语", "平面向量与复数"]:
-                    r = fetch_one("单选题", "基础", cat=mandatory_cat)
-                    if r:
-                        rows.append(r)
-                        mcq_cat_counts[r["primary_category"]] = mcq_cat_counts.get(r["primary_category"], 0) + 1
-
-                while len(rows) < 4:
-                    saturated = [k for k, v in mcq_cat_counts.items() if v >= 1]
-                    r = fetch_one("单选题", "基础", exclude_cats=saturated)
-                    if not r:
-                        break
-                    rows.append(r)
-                    mcq_cat_counts[r["primary_category"]] = mcq_cat_counts.get(r["primary_category"], 0) + 1
-
-                for _ in range(3):
-                    saturated = [k for k, v in mcq_cat_counts.items() if v >= 1]
-                    r = fetch_one("单选题", "中档", exclude_cats=saturated)
-                    if r:
-                        rows.append(r)
-                        mcq_cat_counts[r["primary_category"]] = mcq_cat_counts.get(r["primary_category"], 0) + 1
-
-                saturated_hard = [k for k, v in mcq_cat_counts.items() if v >= 2]
-                r = fetch_one("单选题", "压轴", exclude_cats=saturated_hard)
-                if r:
-                    rows.append(r)
-                    mcq_cat_counts[r["primary_category"]] = mcq_cat_counts.get(r["primary_category"], 0) + 1
-
-                # 2. 3 Multiple Choice (2 中档, 1 压轴) from distinct categories
-                multi_cats = set()
-                for diff in ["中档", "中档", "压轴"]:
-                    r = fetch_one("多选题", diff, exclude_cats=multi_cats)
-                    if r:
-                        rows.append(r)
-                        multi_cats.add(r["primary_category"])
-
-                # 3. 3 Fill-in-the-blank (2 基础, 1 压轴) from distinct categories
-                fill_cats = set()
-                for diff in ["基础", "基础", "压轴"]:
-                    r = fetch_one("填空题", diff, exclude_cats=fill_cats)
-                    if r:
-                        rows.append(r)
-                        fill_cats.add(r["primary_category"])
-
-                # 4. 5 Subjective Big Questions (3 中档 + 2 压轴) covering 5 distinct core categories including 数列
-                med_pool = ["三角函数与解三角形", "数列", "立体几何与空间向量", "概率与统计"]
-                chosen_med_cats = random.sample(med_pool, 3)
-                for cat in chosen_med_cats:
-                    r = fetch_one("解答题", "中档", cat=cat)
-                    if r:
-                        rows.append(r)
-
-                hard_pool = ["平面解析几何", "函数与导数"]
-                for cat in hard_pool:
-                    r = fetch_one("解答题", "压轴", cat=cat)
-                    if r:
-                        rows.append(r)
-            elif preset == "high_order_focus":
-                # 6 Advanced Big Questions (Calculus, Conics, Solid Geometry, Sequences, Probability, Synthesis)
-                focus_cats = ["函数与导数", "平面解析几何", "立体几何与空间向量", "数列", "概率与统计", "综合题"]
-                rows = []
-                for cat in focus_cats:
-                    c.execute("""
-                    SELECT uid, paper_id, year, province, paper_name, track, paper_type,
-                           section, question_number, body, options_json, answer, solution,
-                           images_json, has_image, primary_category, subtags_json,
-                           methods_json, difficulty, score, adaptation_json
-                    FROM questions
-                    WHERE year >= 2018 AND section IN ('解答题', '综合题') AND body NOT LIKE '%选修%' AND primary_category = ?
-                    ORDER BY RANDOM() LIMIT 1
-                    """, (cat,))
-                    r = c.fetchone()
-                    if r:
-                        rows.append(r)
+            ctype = _guess_content_type(file_path)
+            if self.command != "HEAD":
+                with open(file_path, "rb") as f:
+                    headers_sent = True
+                    self.send_response(200)
+                    self._send_security_headers(is_api=False)
+                    self.send_header("Content-Type", ctype)
+                    self.send_header("Content-Length", str(st.st_size))
+                    self.send_header("ETag", etag)
+                    self.send_header("Cache-Control", f"public, max-age={max_age}")
+                    self.end_headers()
+                    while True:
+                        chunk = f.read(FILE_STREAM_CHUNK_BYTES)
+                        if not chunk:
+                            break
+                        self.wfile.write(chunk)
             else:
-                # Default 10 questions random
-                c.execute("""
-                SELECT uid, paper_id, year, province, paper_name, track, paper_type,
-                       section, question_number, body, options_json, answer, solution,
-                       images_json, has_image, primary_category, subtags_json,
-                       methods_json, difficulty, score, adaptation_json
-                FROM questions
-                WHERE year >= 2020
-                ORDER BY RANDOM() LIMIT 10
-                """)
-                rows = c.fetchall()
+                headers_sent = True
+                self.send_response(200)
+                self._send_security_headers(is_api=False)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Content-Length", str(st.st_size))
+                self.send_header("ETag", etag)
+                self.send_header("Cache-Control", f"public, max-age={max_age}")
+                self.end_headers()
+        except (BrokenPipeError, ConnectionResetError):
+            self.close_connection = True
+        except OSError:
+            if not headers_sent:
+                self.send_plain_error(404, "Resource not found", is_api=False)
+            else:
+                self.close_connection = True
 
-            conn.close()
 
-            composed_questions = []
-            total_score = 0
-            diff_counts = {"基础": 0, "中档": 0, "压轴": 0}
+class GaokaoThreadingServer(ThreadingHTTPServer):
+    """Multi-threaded HTTP server with address reuse and daemon worker threads."""
 
-            standard_scores = None
-            if preset == "new_gaokao_standard" and len(rows) == 19:
-                standard_scores = [5]*8 + [6]*3 + [5]*3 + [13, 15, 15, 17, 17]
+    allow_reuse_address = True
+    daemon_threads = True
 
-            for idx, r in enumerate(rows, 1):
-                if standard_scores and idx <= len(standard_scores):
-                    score = standard_scores[idx - 1]
-                else:
-                    score = r["score"] if r["score"] else 5
-                total_score += score
-                diff_counts[r["difficulty"]] = diff_counts.get(r["difficulty"], 0) + 1
-                composed_questions.append({
-                    "exam_index": idx,
-                    "uid": r["uid"],
-                    "paper_id": r["paper_id"],
-                    "year": r["year"],
-                    "province": r["province"],
-                    "paper_name": r["paper_name"],
-                    "track": r["track"],
-                    "section": r["section"],
-                    "original_qnum": r["question_number"],
-                    "body": r["body"],
-                    "options": json.loads(r["options_json"]) if r["options_json"] else [],
-                    "answer": r["answer"],
-                    "solution": r["solution"],
-                    "images": json.loads(r["images_json"]) if r["images_json"] else [],
-                    "has_image": bool(r["has_image"]),
-                    "category": r["primary_category"],
-                    "subtags": json.loads(r["subtags_json"]) if r["subtags_json"] else [],
-                    "methods": json.loads(r["methods_json"]) if r["methods_json"] else [],
-                    "difficulty": r["difficulty"],
-                    "score": score,
-                    "adaptation": json.loads(r["adaptation_json"]) if r["adaptation_json"] else {}
-                })
 
-            response = {
-                "paper_title": params.get("paper_title", "2026年高考数学全真模拟预测试卷"),
-                "preset": preset,
-                "total_questions": len(composed_questions),
-                "total_score": total_score,
-                "difficulty_distribution": diff_counts,
-                "questions": composed_questions
-            }
-            self.send_json(response)
-
-        except Exception as e:
-            self.send_json({"error": str(e)}, status=500)
-
-def find_available_port(start_port=8080):
-    port = start_port
-    while port < 9000:
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-            if s.connect_ex(('127.0.0.1', port)) != 0:
+def find_available_port(
+    start_port: int = 8080,
+    host: str = "127.0.0.1",
+    max_port: int = 9000,
+) -> int:
+    """Find an available TCP port by attempting bind(), falling back to OS ephemeral port."""
+    for port in range(start_port, max_port):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                sock.bind((host, port))
                 return port
-            port += 1
-    return 8080
+            except OSError:
+                continue
 
-def run_server(port=None):
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind((host, 0))
+        return int(sock.getsockname()[1])
+
+
+def run_server(port: Optional[int] = None, host: str = "127.0.0.1") -> None:
+    """Start the threaded GaokaoMath server bound to host (default 127.0.0.1)."""
     if port is None:
-        port = find_available_port(8080)
-    server_address = ('', port)
-    httpd = HTTPServer(server_address, GaokaoMathHandler)
-    print(f"==================================================================")
-    print(f"  Gaokao Math Question Bank Server Started!")
-    print(f"  URL: http://localhost:{port}")
+        port = find_available_port(start_port=8080, host=host)
+
+    httpd = GaokaoThreadingServer((host, port), GaokaoMathHandler)
+    actual_port = httpd.server_address[1]
+    display_host = "127.0.0.1" if host in ("", "0.0.0.0") else host
+    print("==================================================================")
+    print("  Gaokao Math Question Bank Server Started!")
+    print(f"  Bind: {host}:{actual_port}")
+    print(f"  URL: http://{display_host}:{actual_port}")
     print(f"  Database: {DB_PATH}")
-    print(f"  Web root: {WEB_DIR}")
-    print(f"==================================================================")
+    print(f"  Web root: {PUBLIC_DIR}")
+    print("==================================================================")
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
         print("\nServer stopped.")
+    finally:
+        httpd.server_close()
+
+
+def _parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Gaokao Math Question Bank Server (1952-2026)"
+    )
+    parser.add_argument(
+        "positional_port",
+        nargs="?",
+        type=int,
+        default=None,
+        help="Optional port number (backward-compatible positional argument)",
+    )
+    parser.add_argument(
+        "-p",
+        "--port",
+        type=int,
+        default=None,
+        help="TCP port to bind (default: first available port from 8080)",
+    )
+    parser.add_argument(
+        "--host",
+        type=str,
+        default="127.0.0.1",
+        help="Interface to bind (default: 127.0.0.1; use 0.0.0.0 to expose on LAN)",
+    )
+    args = parser.parse_args(argv)
+    eff_port = args.port if args.port is not None else args.positional_port
+    if eff_port is not None and not (0 <= eff_port <= 65535):
+        parser.error("Port must be between 0 and 65535")
+    args.effective_port = eff_port
+    return args
+
 
 if __name__ == "__main__":
-    p = int(sys.argv[1]) if len(sys.argv) > 1 else None
-    run_server(p)
+    cli_args = _parse_args()
+    run_server(port=cli_args.effective_port, host=cli_args.host)
