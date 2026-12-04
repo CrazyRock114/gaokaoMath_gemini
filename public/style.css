@@ -1,4 +1,4 @@
-/* Custom CSS for Gaokao Math Question Bank System */
+/* Custom CSS for Gaokao Math Question Bank System (Unified Authoritative Stylesheet) */
 
 /* Smooth KaTeX container */
 .katex-display {
@@ -6,6 +6,7 @@
   overflow-y: hidden;
   padding: 0.5rem 0;
   margin: 0.5rem 0 !important;
+  max-width: 100%;
 }
 
 .katex {
@@ -18,23 +19,96 @@
   line-height: 1.85;
   color: #1e293b;
   font-size: 0.95rem;
+  word-break: break-word;
 }
 
 /* Blank underline styling */
 .math-blank {
   display: inline-block;
-  min-width: 5rem;
+  min-width: 4.5rem;
   border-bottom: 1.5px solid #475569;
   margin: 0 0.25rem;
+  vertical-align: baseline;
 }
 
-/* Option tile interaction */
+/* Search keyword highlight (outside math) */
+mark.search-hl {
+  background-color: #fef08a;
+  color: #854d0e;
+  padding: 0 0.2rem;
+  border-radius: 0.2rem;
+  font-weight: 600;
+}
+
+/* Option tile interaction & Student Quiz Grading States */
 .option-tile {
   transition: all 0.15s ease-in-out;
+  word-break: break-word;
 }
 .option-tile:hover {
   background-color: #f8fafc;
   border-color: #94a3b8;
+}
+.option-tile.quiz-clickable {
+  cursor: pointer;
+  user-select: none;
+}
+.option-tile.quiz-clickable:hover {
+  border-color: #3b82f6;
+  background-color: #eff6ff;
+}
+.option-tile.option-selected {
+  background-color: #dbeafe !important;
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 1px #2563eb;
+}
+.option-tile.option-correct {
+  background-color: #dcfce7 !important;
+  border-color: #16a34a !important;
+  box-shadow: 0 0 0 1px #16a34a;
+}
+.option-tile.option-wrong {
+  background-color: #fee2e2 !important;
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 1px #dc2626;
+}
+.option-tile.option-missed {
+  background-color: #fef9c3 !important;
+  border-color: #d97706 !important;
+  border-style: dashed !important;
+}
+
+/* Composer Drag-and-Drop States */
+.composer-draggable {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.composer-draggable.dragging {
+  opacity: 0.45;
+  transform: scale(0.99);
+}
+.composer-draggable.drag-over {
+  border-top: 3px solid #2563eb !important;
+  background-color: #eff6ff !important;
+}
+.drag-handle {
+  cursor: grab;
+}
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+/* Broken image graceful fallback */
+.img-broken-placeholder {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.75rem;
+  color: #64748b;
+  background-color: #f1f5f9;
+  border: 1px dashed #cbd5e1;
+  border-radius: 0.5rem;
+  font-family: ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Custom scrollbar */
@@ -53,6 +127,15 @@
   background: #94a3b8;
 }
 
+/* Hide scrollbar on horizontal mobile nav strip */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* Tab Active State */
 .tab-btn.active {
   background-color: #eff6ff !important;
@@ -60,14 +143,235 @@
   font-weight: 700;
 }
 
-/* Print Styles for Exam Paper */
+/* Toast Notification Container */
+#toast-container {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: min(24rem, calc(100vw - 2rem));
+  pointer-events: none;
+}
+.toast-item {
+  pointer-events: auto;
+  animation: toastSlideIn 0.2s ease-out;
+}
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Province Heatmap Tile */
+.province-tile {
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.province-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+}
+
+/* Mobile responsiveness safeguards (375px+ viewport) */
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* Scoped table scroll inside question content without breaking column sizing */
+.question-body table,
+.solution-text table,
+.overflow-x-auto table {
+  border-collapse: collapse;
+}
+.question-body .overflow-x-auto,
+.solution-text .overflow-x-auto {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ================================================================
+   Dark Mode Overrides (System-aware + User Toggle via html.dark)
+   ================================================================ */
+html.dark body {
+  background-color: #0f172a;
+  color: #e2e8f0;
+}
+html.dark header,
+html.dark footer {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+html.dark .bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-white\/80 {
+  background-color: #1e293b !important;
+}
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/40,
+html.dark .bg-slate-50\/50,
+html.dark .bg-slate-50\/80,
+html.dark .bg-slate-100,
+html.dark .bg-slate-100\/80 {
+  background-color: #0f172a !important;
+}
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-200\/80,
+html.dark .border-slate-200\/90,
+html.dark .border-slate-300 {
+  border-color: #334155 !important;
+}
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #f1f5f9 !important;
+}
+html.dark .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+html.dark .text-slate-600,
+html.dark .text-slate-500 {
+  color: #94a3b8 !important;
+}
+html.dark .question-body {
+  color: #e2e8f0;
+}
+html.dark .math-blank {
+  border-bottom-color: #94a3b8;
+}
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: #0f172a !important;
+  color: #f1f5f9 !important;
+  border-color: #475569 !important;
+}
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748b !important;
+}
+html.dark .tab-btn.active {
+  background-color: rgba(37, 99, 235, 0.22) !important;
+  color: #93c5fd !important;
+}
+html.dark .bg-amber-50\/80,
+html.dark .bg-amber-50\/70,
+html.dark .bg-amber-50\/40,
+html.dark .bg-amber-50\/30,
+html.dark .bg-amber-50 {
+  background-color: rgba(120, 53, 15, 0.25) !important;
+  border-color: rgba(217, 119, 6, 0.45) !important;
+}
+html.dark .text-amber-950,
+html.dark .text-amber-900,
+html.dark .text-amber-800 {
+  color: #fde68a !important;
+}
+html.dark .bg-emerald-50\/40,
+html.dark .bg-emerald-50\/30,
+html.dark .bg-emerald-50 {
+  background-color: rgba(6, 78, 59, 0.25) !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+}
+html.dark .text-emerald-950,
+html.dark .text-emerald-800,
+html.dark .text-emerald-700 {
+  color: #6ee7b7 !important;
+}
+html.dark .bg-indigo-50\/60,
+html.dark .bg-indigo-50\/30,
+html.dark .bg-indigo-50\/20,
+html.dark .bg-indigo-50 {
+  background-color: rgba(49, 46, 129, 0.28) !important;
+  border-color: rgba(99, 102, 241, 0.4) !important;
+}
+html.dark .text-indigo-950,
+html.dark .text-indigo-900,
+html.dark .text-indigo-800,
+html.dark .text-indigo-700 {
+  color: #c7d2fe !important;
+}
+html.dark .bg-blue-50,
+html.dark .bg-blue-50\/40 {
+  background-color: rgba(30, 58, 138, 0.3) !important;
+  border-color: rgba(59, 130, 246, 0.4) !important;
+}
+html.dark .text-blue-900,
+html.dark .text-blue-800,
+html.dark .text-blue-700 {
+  color: #93c5fd !important;
+}
+html.dark .bg-purple-50\/40,
+html.dark .bg-purple-50 {
+  background-color: rgba(88, 28, 135, 0.28) !important;
+  border-color: rgba(168, 85, 247, 0.4) !important;
+}
+html.dark .text-purple-800,
+html.dark .text-purple-700 {
+  color: #d8b4fe !important;
+}
+html.dark .option-tile:hover {
+  background-color: #1e293b;
+  border-color: #64748b;
+}
+html.dark .option-tile.option-selected {
+  background-color: rgba(37, 99, 235, 0.35) !important;
+  border-color: #60a5fa !important;
+}
+html.dark .option-tile.option-correct {
+  background-color: rgba(22, 163, 74, 0.32) !important;
+  border-color: #4ade80 !important;
+}
+html.dark .option-tile.option-wrong {
+  background-color: rgba(220, 38, 38, 0.32) !important;
+  border-color: #f87171 !important;
+}
+html.dark .option-tile.option-missed {
+  background-color: rgba(217, 119, 6, 0.3) !important;
+  border-color: #fbbf24 !important;
+}
+html.dark mark.search-hl {
+  background-color: #854d0e;
+  color: #fef08a;
+}
+html.dark .img-broken-placeholder {
+  background-color: #1e293b;
+  border-color: #475569;
+  color: #94a3b8;
+}
+html.dark ::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: #475569;
+}
+/* Keep math diagrams readable on dark mode */
+html.dark .question-body img,
+html.dark .exam-problem-item img,
+html.dark .option-tile img {
+  background-color: #ffffff;
+  padding: 2px;
+  border-radius: 4px;
+}
+
+/* ================================================================
+   Authoritative Print Styles for Exam Paper (Single Source of Truth)
+   ================================================================ */
 @media print {
   @page {
     size: A4 portrait;
     margin: 15mm 15mm 15mm 15mm;
   }
 
-  html, body {
+  html, body, html.dark, html.dark body {
     height: auto !important;
     overflow: visible !important;
     background: #ffffff !important;
@@ -76,7 +380,38 @@
     line-height: 1.6 !important;
   }
 
-  header, footer, nav, button, input, select, .no-print, #basket-drawer, #question-modal, #filter-drawer, .tab-btn, .sticky, #toast-container {
+  /* Force crisp black-on-white when printing even if user is in Dark Mode */
+  html.dark .bg-white,
+  html.dark .bg-slate-50,
+  html.dark .bg-amber-50,
+  html.dark .bg-amber-50\/80,
+  html.dark .bg-amber-50\/70 {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+  }
+  html.dark .text-slate-900,
+  html.dark .text-slate-800,
+  html.dark .text-slate-700,
+  html.dark .text-slate-600,
+  html.dark .text-amber-900,
+  html.dark .text-amber-800,
+  html.dark .question-body {
+    color: #000000 !important;
+  }
+
+  header,
+  footer,
+  nav,
+  button,
+  input,
+  select,
+  textarea,
+  .no-print,
+  #basket-drawer,
+  #toast-container,
+  #cdn-fallback-banner,
+  .tab-btn,
+  .sticky {
     display: none !important;
   }
 
@@ -124,42 +459,34 @@
     overflow: visible !important;
   }
 
+  /* Prevent orphaned headings, keep short/student problems together, allow long teacher solutions to paginate cleanly */
+  .exam-section-header {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
   .exam-problem-item {
-    page-break-inside: avoid;
-    break-inside: avoid;
-    margin-bottom: 1.5rem !important;
-    border-bottom: 1px dashed #cbd5e1;
-    padding-bottom: 1rem;
+    margin-bottom: 1.25rem !important;
+    border-bottom: 1px dashed #cbd5e1 !important;
+    padding-bottom: 0.9rem !important;
+  }
+  .exam-problem-item.student-item {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+  .exam-problem-item.teacher-item {
+    page-break-inside: auto !important;
+    break-inside: auto !important;
+  }
+  .exam-problem-header {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
   }
 
   .student-answer-blank {
     display: block !important;
-    height: 120px !important;
+    min-height: 160px !important;
     border: 1px solid #94a3b8 !important;
-    margin-top: 10px;
-    background: #fff;
-  }
-}
-
-/* Mobile responsiveness safeguards (375px viewport) */
-html, body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
-
-@media screen and (max-width: 640px) {
-  .katex-display {
-    overflow-x: auto;
-    overflow-y: hidden;
-    max-width: 100%;
-  }
-  .option-tile {
-    word-break: break-word;
-  }
-  table {
-    display: block;
-    max-width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+    margin-top: 10px !important;
+    background: #ffffff !important;
   }
 }

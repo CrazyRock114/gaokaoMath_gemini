@@ -4,277 +4,253 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>中国高考数学真题全景题库与数据分析系统 (1952-2026)</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- KaTeX CSS & JS for Math Rendering -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
-  <!-- Chart.js for Multi-Dimensional Analytics -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <link rel="stylesheet" href="/style.css">
-  <style>
-    /* Embedded print styles for high-fidelity examination paper printing */
-    @media print {
-      @page {
-        size: A4 portrait;
-        margin: 15mm 15mm 15mm 15mm;
-      }
-      html, body {
-        height: auto !important;
-        overflow: visible !important;
-        background: #ffffff !important;
-        color: #000000 !important;
-        font-size: 11pt !important;
-        line-height: 1.6 !important;
-      }
-      header, footer, nav, button, input, select, .no-print, #basket-drawer, #question-modal, #filter-drawer, .tab-btn, .sticky, #toast-container {
-        display: none !important;
-      }
-      main {
-        max-width: 100% !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-      body.printing-modal #full-paper-modal,
-      body:has(#full-paper-modal:not(.hidden)) #full-paper-modal {
-        position: static !important;
-        display: block !important;
-        background: transparent !important;
-        overflow: visible !important;
-        max-height: none !important;
-        z-index: auto !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-      body.printing-modal #full-paper-modal .sticky,
-      body:has(#full-paper-modal:not(.hidden)) #full-paper-modal .sticky {
-        display: none !important;
-      }
-      body.printing-modal main,
-      body:has(#full-paper-modal:not(.hidden)) main {
-        display: none !important;
-      }
-      body.printing-modal #reader-paper-content,
-      body:has(#full-paper-modal:not(.hidden)) #reader-paper-content {
-        max-height: none !important;
-        overflow: visible !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        display: block !important;
-      }
-      .printable-paper {
-        border: none !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        max-height: none !important;
-        overflow: visible !important;
-      }
-      .exam-problem-item {
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-        margin-bottom: 1.5rem !important;
-        border-bottom: 1px dashed #cbd5e1 !important;
-        padding-bottom: 1rem !important;
-      }
-      .student-answer-blank {
-        display: block !important;
-        height: 120px !important;
-        border: 1px solid #94a3b8 !important;
-        margin-top: 10px !important;
-        background: #fff !important;
-      }
-    }
-  </style>
+  <!-- Early dark mode initialization to prevent light flash -->
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              50: '#f0f7ff',
-              100: '#e0effe',
-              500: '#1d63ed',
-              600: '#154ec1',
-              700: '#103ea2',
-              800: '#0e3483',
-              900: '#0b2762',
+    (function () {
+      try {
+        var saved = localStorage.getItem('gaokao_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com" crossorigin="anonymous"></script>
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                50: '#f0f7ff',
+                100: '#e0effe',
+                500: '#1d63ed',
+                600: '#154ec1',
+                700: '#103ea2',
+                800: '#0e3483',
+                900: '#0b2762',
+              }
             }
           }
         }
-      }
+      };
     }
   </script>
+  <!-- KaTeX 0.16.11 CSS & JS for Math Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <!-- Chart.js 4.4.0 for Multi-Dimensional Analytics -->
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+  <!-- Lucide Icons 0.460.0 (Pinned & Deferred) -->
+  <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
+  <!-- Single Authoritative Stylesheet (includes print layout & dark mode) -->
+  <link rel="stylesheet" href="/style.css">
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col font-sans">
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col font-sans transition-colors duration-200">
 
   <!-- Top Navigation Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16">
-        
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-14 sm:h-16 gap-2">
+
         <!-- Logo & Branding -->
-        <div class="flex items-center space-x-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
-            <i data-lucide="compass" class="w-6 h-6"></i>
+        <div class="flex items-center space-x-2.5 min-w-0 shrink">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-blue-500/20 shrink-0">
+            <i data-lucide="compass" class="w-5 h-5 sm:w-6 sm:h-6"></i>
           </div>
-          <div>
-            <div class="flex items-center space-x-2">
-              <span class="font-extrabold text-lg tracking-tight text-slate-900">高考数学真题云题库</span>
-              <span class="bg-blue-100 text-blue-800 text-xs px-2 py-0.5 rounded-full font-bold">1952 - 2026</span>
-              <span class="bg-emerald-100 text-emerald-800 text-xs px-2 py-0.5 rounded-full font-medium">75年真题·16,273题</span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-extrabold text-sm sm:text-base lg:text-lg tracking-tight text-slate-900 truncate">高考数学真题云题库</span>
+              <span id="header-year-span" class="hidden sm:inline-block bg-blue-100 text-blue-800 text-[11px] px-2 py-0.5 rounded-full font-bold whitespace-nowrap">1952 - 2026</span>
+              <span id="header-stats-badge" class="hidden xl:inline-block bg-emerald-100 text-emerald-800 text-[11px] px-2 py-0.5 rounded-full font-medium whitespace-nowrap">75年真题·16,273题</span>
             </div>
-            <p class="text-xs text-slate-500 hidden sm:block">可读 · 可拆分 · 可改编 · 可组卷的高考数学智能图文工程系统</p>
+            <p class="text-[11px] text-slate-500 hidden md:block truncate">可读 · 可拆分 · 可刷题 · 可变式 · 可组卷的高考数学图文工程系统</p>
           </div>
         </div>
 
-        <!-- Tab Navigation -->
-        <nav class="flex items-center space-x-1 sm:space-x-2">
-          <button id="nav-btn-papers" onclick="switchTab('papers')" class="tab-btn active px-3.5 py-2 text-sm font-semibold rounded-lg flex items-center space-x-1.5 transition-all text-blue-600 bg-blue-50">
+        <!-- Desktop Tab Navigation -->
+        <nav class="hidden lg:flex items-center space-x-1" role="tablist" aria-label="主功能导航">
+          <button id="nav-btn-papers" role="tab" aria-selected="true" data-action="switch-tab" data-tab="papers" class="tab-btn active px-3 py-2 text-xs xl:text-sm font-semibold rounded-lg flex items-center space-x-1.5 transition-all text-blue-600 bg-blue-50 whitespace-nowrap">
             <i data-lucide="book-marked" class="w-4 h-4"></i>
             <span>真题套卷</span>
-            <span class="bg-indigo-100 text-indigo-700 text-xs px-1.5 py-0.2 rounded-full font-bold ml-0.5">775套</span>
+            <span id="header-papers-badge" class="bg-indigo-100 text-indigo-700 text-[11px] px-1.5 py-0.5 rounded-full font-bold">775套</span>
           </button>
-          <button id="nav-btn-explorer" onclick="switchTab('explorer')" class="tab-btn px-3.5 py-2 text-sm font-semibold rounded-lg flex items-center space-x-1.5 transition-all text-slate-600 hover:bg-slate-100">
+          <button id="nav-btn-explorer" role="tab" aria-selected="false" data-action="switch-tab" data-tab="explorer" class="tab-btn px-3 py-2 text-xs xl:text-sm font-semibold rounded-lg flex items-center space-x-1.5 transition-all text-slate-600 hover:bg-slate-100 whitespace-nowrap">
             <i data-lucide="search" class="w-4 h-4"></i>
             <span>单题检索</span>
           </button>
-          <button id="nav-btn-analytics" onclick="switchTab('analytics')" class="tab-btn px-3.5 py-2 text-sm font-semibold rounded-lg flex items-center space-x-1.5 transition-all text-slate-600 hover:bg-slate-100">
+          <button id="nav-btn-analytics" role="tab" aria-selected="false" data-action="switch-tab" data-tab="analytics" class="tab-btn px-3 py-2 text-xs xl:text-sm font-semibold rounded-lg flex items-center space-x-1.5 transition-all text-slate-600 hover:bg-slate-100 whitespace-nowrap">
             <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
             <span>数据大屏</span>
           </button>
-          <button id="nav-btn-composer" onclick="switchTab('composer')" class="tab-btn px-3.5 py-2 text-sm font-semibold rounded-lg flex items-center space-x-1.5 transition-all text-slate-600 hover:bg-slate-100">
+          <button id="nav-btn-composer" role="tab" aria-selected="false" data-action="switch-tab" data-tab="composer" class="tab-btn px-3 py-2 text-xs xl:text-sm font-semibold rounded-lg flex items-center space-x-1.5 transition-all text-slate-600 hover:bg-slate-100 whitespace-nowrap">
             <i data-lucide="file-check-2" class="w-4 h-4"></i>
             <span>智能组卷</span>
-            <span id="basket-badge-top" class="bg-amber-500 text-white text-xs px-1.5 py-0.2 rounded-full font-bold ml-1">0</span>
+            <span id="basket-badge-top" class="bg-amber-500 text-white text-[11px] px-1.5 py-0.5 rounded-full font-bold">0</span>
           </button>
-          <button id="nav-btn-adaptor" onclick="switchTab('adaptor')" class="tab-btn px-3.5 py-2 text-sm font-semibold rounded-lg flex items-center space-x-1.5 transition-all text-slate-600 hover:bg-slate-100">
+          <button id="nav-btn-adaptor" role="tab" aria-selected="false" data-action="switch-tab" data-tab="adaptor" class="tab-btn px-3 py-2 text-xs xl:text-sm font-semibold rounded-lg flex items-center space-x-1.5 transition-all text-slate-600 hover:bg-slate-100 whitespace-nowrap">
             <i data-lucide="wand-2" class="w-4 h-4"></i>
-            <span>试题改编</span>
+            <span>精编变式</span>
+          </button>
+          <button id="nav-btn-wrongbook" role="tab" aria-selected="false" data-action="switch-tab" data-tab="wrongbook" class="tab-btn px-3 py-2 text-xs xl:text-sm font-semibold rounded-lg flex items-center space-x-1.5 transition-all text-slate-600 hover:bg-slate-100 whitespace-nowrap">
+            <i data-lucide="bookmark-check" class="w-4 h-4"></i>
+            <span>错题本</span>
+            <span id="wrongbook-badge-top" class="bg-rose-500 text-white text-[11px] px-1.5 py-0.5 rounded-full font-bold">0</span>
           </button>
         </nav>
 
-        <!-- Right Quick Action: Basket trigger -->
-        <div class="flex items-center space-x-2">
-          <button onclick="openBasketDrawer()" class="relative flex items-center space-x-1.5 px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg text-xs font-semibold shadow-xs transition-all">
+        <!-- Right Quick Actions: Dark Mode & Basket -->
+        <div class="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
+          <button id="theme-toggle-btn" data-action="toggle-theme" type="button" aria-label="切换深色或浅色模式" title="切换深色/浅色模式" class="p-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 transition-all">
+            <i id="theme-icon-moon" data-lucide="moon" class="w-4 h-4"></i>
+            <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden text-amber-400"></i>
+          </button>
+
+          <button id="basket-trigger-btn" data-action="open-basket" type="button" aria-label="打开试卷篮" class="relative flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg text-xs font-semibold shadow-sm transition-all">
             <i data-lucide="shopping-cart" class="w-4 h-4 text-amber-600"></i>
-            <span>试卷篮</span>
-            <span id="basket-count" class="bg-amber-600 text-white px-1.5 py-0.2 rounded-full font-bold">0</span>
+            <span class="hidden sm:inline">试卷篮</span>
+            <span id="basket-count" class="bg-amber-600 text-white px-1.5 py-0.5 rounded-full font-bold text-[11px]">0</span>
           </button>
         </div>
 
       </div>
     </div>
+
+    <!-- Mobile & Tablet Responsive Scrollable Tab Bar (< lg) -->
+    <div class="lg:hidden border-t border-slate-100 bg-white/95 px-3 py-1.5">
+      <nav class="flex items-center space-x-1.5 overflow-x-auto no-scrollbar" role="tablist" aria-label="移动端主导航">
+        <button data-action="switch-tab" data-tab="papers" data-mobile-nav="papers" class="tab-btn active shrink-0 px-2.5 py-1.5 text-xs font-semibold rounded-lg flex items-center space-x-1 transition-all text-blue-600 bg-blue-50">
+          <i data-lucide="book-marked" class="w-3.5 h-3.5"></i>
+          <span>真题套卷</span>
+        </button>
+        <button data-action="switch-tab" data-tab="explorer" data-mobile-nav="explorer" class="tab-btn shrink-0 px-2.5 py-1.5 text-xs font-semibold rounded-lg flex items-center space-x-1 transition-all text-slate-600 hover:bg-slate-100">
+          <i data-lucide="search" class="w-3.5 h-3.5"></i>
+          <span>单题检索</span>
+        </button>
+        <button data-action="switch-tab" data-tab="analytics" data-mobile-nav="analytics" class="tab-btn shrink-0 px-2.5 py-1.5 text-xs font-semibold rounded-lg flex items-center space-x-1 transition-all text-slate-600 hover:bg-slate-100">
+          <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+          <span>数据大屏</span>
+        </button>
+        <button data-action="switch-tab" data-tab="composer" data-mobile-nav="composer" class="tab-btn shrink-0 px-2.5 py-1.5 text-xs font-semibold rounded-lg flex items-center space-x-1 transition-all text-slate-600 hover:bg-slate-100">
+          <i data-lucide="file-check-2" class="w-3.5 h-3.5"></i>
+          <span>智能组卷</span>
+        </button>
+        <button data-action="switch-tab" data-tab="adaptor" data-mobile-nav="adaptor" class="tab-btn shrink-0 px-2.5 py-1.5 text-xs font-semibold rounded-lg flex items-center space-x-1 transition-all text-slate-600 hover:bg-slate-100">
+          <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+          <span>精编变式</span>
+        </button>
+        <button data-action="switch-tab" data-tab="wrongbook" data-mobile-nav="wrongbook" class="tab-btn shrink-0 px-2.5 py-1.5 text-xs font-semibold rounded-lg flex items-center space-x-1 transition-all text-slate-600 hover:bg-slate-100">
+          <i data-lucide="bookmark-check" class="w-3.5 h-3.5"></i>
+          <span>错题本</span>
+          <span id="wrongbook-badge-mobile" class="bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold">0</span>
+        </button>
+      </nav>
+    </div>
   </header>
 
+  <!-- CDN Degraded Mode Banner (Hidden unless CDN fails) -->
+  <div id="cdn-fallback-banner" class="hidden no-print bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2 text-xs">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center space-x-2">
+        <i data-lucide="wifi-off" class="w-4 h-4 text-amber-600 shrink-0"></i>
+        <span id="cdn-fallback-text">部分外部渲染资源加载受限，系统已自动切换至降级可读模式。</span>
+      </div>
+      <button data-action="dismiss-cdn-banner" type="button" aria-label="关闭网络提示" class="text-amber-700 hover:text-amber-900 font-semibold px-2 py-0.5 rounded">关闭</button>
+    </div>
+  </div>
+
   <!-- Main Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-6">
 
     <!-- ================================================================ -->
-    <!-- TAB 0: 历年真题套卷库 (Paper Archive) - 快速直达与整卷浏览 -->
+    <!-- TAB 0: 历年真题套卷库 (Paper Archive) -->
     <!-- ================================================================ -->
     <section id="tab-papers" class="space-y-6">
-      
+
       <!-- Paper Filter Console -->
-      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
-            <h2 class="text-lg font-black text-slate-900 flex items-center space-x-2">
-              <i data-lucide="book-marked" class="w-5 h-5 text-blue-600"></i>
-              <span>历年高考数学全真套卷库 (1952-2026)</span>
+            <h2 class="text-base sm:text-lg font-black text-slate-900 flex items-center space-x-2">
+              <i data-lucide="book-marked" class="w-5 h-5 text-blue-600 shrink-0"></i>
+              <span id="papers-archive-heading">历年高考数学全真套卷库 (1952-2026)</span>
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5">收录全国统考卷、各省自主命题卷、新高考卷与春考卷等全部历年完整真题，可整卷浏览、全卷入篮、一键打印与导出。</p>
+            <p class="text-xs text-slate-500 mt-0.5">收录全国统考卷、各省自主命题卷、新高考卷与春考卷等历年完整真题，支持整卷沉浸刷题、120分钟模考判分、全卷入篮与打印导出。</p>
           </div>
-          <div class="flex items-center space-x-2">
+          <div class="flex items-center space-x-2 shrink-0">
             <span class="text-xs text-slate-500">匹配套卷：</span>
             <span id="papers-matched-count" class="text-sm font-black text-blue-600">--</span>
             <span class="text-xs text-slate-500">套</span>
+            <span id="papers-loading-spinner" class="ml-1 text-blue-600 text-xs font-medium hidden">
+              <i data-lucide="loader-2" class="w-3.5 h-3.5 inline animate-spin"></i>
+            </span>
           </div>
         </div>
 
         <!-- Filter Controls -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
           <!-- Year Select -->
           <div class="space-y-1">
-            <label class="font-semibold text-slate-700">考试年份</label>
-            <select id="paper-filter-year" onchange="filterPapersList()" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-800">
+            <label for="paper-filter-year" class="font-semibold text-slate-700 block">考试年份</label>
+            <select id="paper-filter-year" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-800">
               <option value="全部">全部年份 (1952-2026)</option>
-              <!-- Populated dynamically -->
             </select>
           </div>
 
-          <!-- Province Select -->
+          <!-- Province Select (Populated dynamically from /api/catalog) -->
           <div class="space-y-1">
-            <label class="font-semibold text-slate-700">省份 / 命题主体</label>
-            <select id="paper-filter-province" onchange="filterPapersList()" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-medium">
+            <label for="paper-filter-province" class="font-semibold text-slate-700 block">省份 / 命题主体</label>
+            <select id="paper-filter-province" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-medium">
               <option value="全部">全部省份 (全国及各省)</option>
-              <option value="全国">全国卷 (全国I/II/甲/乙/新高考)</option>
-              <option value="北京">北京卷</option>
-              <option value="上海">上海卷</option>
-              <option value="天津">天津卷</option>
-              <option value="江苏">江苏卷</option>
-              <option value="浙江">浙江卷</option>
-              <option value="山东">山东卷</option>
-              <option value="广东">广东卷</option>
-              <option value="湖北">湖北卷</option>
-              <option value="湖南">湖南卷</option>
-              <option value="四川">四川卷</option>
-              <option value="陕西">陕西卷</option>
-              <option value="重庆">重庆卷</option>
-              <option value="福建">福建卷</option>
-              <option value="安徽">安徽卷</option>
-              <option value="江西">江西卷</option>
-              <option value="辽宁">辽宁卷</option>
-              <option value="河南">河南卷</option>
-              <option value="河北">河北卷</option>
             </select>
           </div>
 
-          <!-- Track Select -->
+          <!-- Track Select (Populated dynamically from /api/catalog) -->
           <div class="space-y-1">
-            <label class="font-semibold text-slate-700">文理 / 模式</label>
-            <select id="paper-filter-track" onchange="filterPapersList()" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800">
+            <label for="paper-filter-track" class="font-semibold text-slate-700 block">文理 / 模式</label>
+            <select id="paper-filter-track" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800">
               <option value="全部">全部模式</option>
-              <option value="新高考">新高考 (文理同卷)</option>
-              <option value="理科">理科数学</option>
-              <option value="文科">文科数学</option>
-              <option value="全国统考">历史统考卷</option>
-              <option value="春考">春季高考</option>
             </select>
           </div>
 
           <!-- Keyword Search -->
           <div class="space-y-1">
-            <label class="font-semibold text-slate-700">试卷关键字</label>
+            <label for="paper-filter-keyword" class="font-semibold text-slate-700 block">试卷关键字</label>
             <div class="relative">
-              <input type="text" id="paper-filter-keyword" oninput="filterPapersList()" placeholder="如：全国I卷、北京、秋考..." 
+              <input type="text" id="paper-filter-keyword" placeholder="如：全国I卷、北京、秋考..."
                      class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-blue-500">
-              <i data-lucide="search" class="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400"></i>
+              <i data-lucide="search" class="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400 pointer-events-none"></i>
             </div>
           </div>
         </div>
 
         <!-- Decade Quick Buttons -->
-        <div class="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
+        <div id="paper-decade-bar" class="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
           <span class="text-slate-400 text-[11px] mr-1">年代快捷定位:</span>
-          <button onclick="setPaperYearQuick(2026)" class="px-2 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg font-semibold text-[11px]">2026真题</button>
-          <button onclick="setPaperDecadeQuick(2020, 2026)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px]">新高考时代 (2020-2026)</button>
-          <button onclick="setPaperDecadeQuick(2010, 2019)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px]">新课标鼎盛 (2010-2019)</button>
-          <button onclick="setPaperDecadeQuick(2000, 2009)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px]">自主命题起步 (2000-2009)</button>
-          <button onclick="setPaperDecadeQuick(1985, 1999)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px]">标准化改革 (1985-1999)</button>
-          <button onclick="setPaperDecadeQuick(1977, 1984)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px]">恢复高考初期 (1977-1984)</button>
-          <button onclick="setPaperDecadeQuick(1952, 1965)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px]">建国探索期 (1952-1965)</button>
+          <button type="button" data-action="paper-decade-reset" data-decade-key="all" class="decade-btn px-2 py-1 bg-blue-600 text-white rounded-lg font-semibold text-[11px] transition-all">全部年代</button>
+          <button type="button" data-action="paper-year-quick" data-year="2026" data-decade-key="2026" class="decade-btn px-2 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg font-semibold text-[11px] transition-all">2026真题</button>
+          <button type="button" data-action="paper-decade-quick" data-min="2020" data-max="2026" data-decade-key="2020-2026" class="decade-btn px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] transition-all">新高考时代 (2020-2026)</button>
+          <button type="button" data-action="paper-decade-quick" data-min="2010" data-max="2019" data-decade-key="2010-2019" class="decade-btn px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] transition-all">新课标鼎盛 (2010-2019)</button>
+          <button type="button" data-action="paper-decade-quick" data-min="2000" data-max="2009" data-decade-key="2000-2009" class="decade-btn px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] transition-all">自主命题起步 (2000-2009)</button>
+          <button type="button" data-action="paper-decade-quick" data-min="1985" data-max="1999" data-decade-key="1985-1999" class="decade-btn px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] transition-all">标准化改革 (1985-1999)</button>
+          <button type="button" data-action="paper-decade-quick" data-min="1977" data-max="1984" data-decade-key="1977-1984" class="decade-btn px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] transition-all">恢复高考初期 (1977-1984)</button>
+          <button type="button" data-action="paper-decade-quick" data-min="1952" data-max="1965" data-decade-key="1952-1965" class="decade-btn px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] transition-all">建国探索期 (1952-1965)</button>
         </div>
 
         <!-- Archive Historical Notes Banner -->
         <div class="flex items-start sm:items-center gap-2 text-[11px] text-slate-500 bg-slate-50 border border-slate-200/80 px-3.5 py-2 rounded-xl mt-2">
-          <i data-lucide="info" class="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5 sm:mt-0"></i>
+          <i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5 sm:mt-0"></i>
           <span><strong>【文献收录说明】</strong>全库严格考证收录历年全国统考与各省自主命题高考真题卷。其中上海春考明确标明为民间考场回忆版；2003年天津卷忠实标注采用教育部考试中心全国新课程卷（七省市共用）；1994年全国科目组改革过渡期旧科目组卷正持续文献核补中。</span>
         </div>
       </div>
+
+      <!-- Papers Error Banner -->
+      <div id="papers-error-banner" class="hidden"></div>
 
       <!-- Papers Grid -->
       <div id="papers-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -287,9 +263,9 @@
     <!-- TAB 1: 题库全景检索 (Explorer) -->
     <!-- ================================================================ -->
     <section id="tab-explorer" class="hidden space-y-6">
-      
+
       <!-- Quick Paper Finder Banner inside Explorer -->
-      <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white rounded-2xl p-4 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
+      <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white rounded-2xl p-4 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
         <div class="flex items-center space-x-3">
           <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
             <i data-lucide="zap" class="w-5 h-5 text-amber-300"></i>
@@ -297,31 +273,20 @@
           <div>
             <div class="font-black text-sm tracking-wide flex items-center space-x-2">
               <span>快速查找整套真题卷</span>
-              <span class="bg-amber-400 text-slate-900 text-[10px] px-1.5 py-0.2 rounded font-bold">直通</span>
+              <span class="bg-amber-400 text-slate-900 text-[10px] px-1.5 py-0.5 rounded font-bold">直通</span>
             </div>
             <div class="text-xs text-blue-100">想直接看某一年某一省份的完整试卷？在此秒级直达整卷</div>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          <label for="quick-jump-year" class="sr-only">选择年份</label>
           <select id="quick-jump-year" class="bg-white text-slate-800 text-xs px-2.5 py-1.5 rounded-lg font-semibold border-0 focus:ring-2 focus:ring-amber-400">
-            <!-- 2026 down to 1952 -->
           </select>
+          <label for="quick-jump-province" class="sr-only">选择省份</label>
           <select id="quick-jump-province" class="bg-white text-slate-800 text-xs px-2.5 py-1.5 rounded-lg font-semibold border-0 focus:ring-2 focus:ring-amber-400">
             <option value="全国">全国卷</option>
-            <option value="北京">北京卷</option>
-            <option value="上海">上海卷</option>
-            <option value="天津">天津卷</option>
-            <option value="江苏">江苏卷</option>
-            <option value="浙江">浙江卷</option>
-            <option value="山东">山东卷</option>
-            <option value="广东">广东卷</option>
-            <option value="湖北">湖北卷</option>
-            <option value="湖南">湖南卷</option>
-            <option value="四川">四川卷</option>
-            <option value="陕西">陕西卷</option>
-            <option value="重庆">重庆卷</option>
           </select>
-          <button onclick="handleQuickJump()" class="px-4 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold rounded-lg text-xs shadow-xs transition-all flex items-center space-x-1">
+          <button type="button" data-action="quick-jump" class="px-4 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold rounded-lg text-xs shadow-sm transition-all flex items-center space-x-1">
             <i data-lucide="book-open" class="w-4 h-4"></i>
             <span>查看该卷完整真题</span>
           </button>
@@ -329,101 +294,82 @@
       </div>
 
       <!-- Search & Filters Container -->
-      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4">
-        
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-sm space-y-4">
+
         <!-- Search Bar Row -->
         <div class="flex flex-col md:flex-row gap-3">
           <div class="relative flex-1">
+            <label for="filter-keyword" class="sr-only">搜索题干、公式或考点关键词</label>
             <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
               <i data-lucide="search" class="w-5 h-5"></i>
             </div>
-            <input type="text" id="filter-keyword" placeholder="搜索题干、公式如 \ln x、考点标签（如：极值点偏移、外接球、二项分布、离心率）..." 
+            <input type="text" id="filter-keyword" placeholder="搜索题干、公式如 \ln x、考点标签（如：极值点偏移、外接球、二项分布、离心率）..."
                    class="w-full pl-10 pr-4 py-2.5 bg-slate-50 hover:bg-slate-100/80 focus:bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
           </div>
 
           <div class="flex items-center space-x-2">
-            <button onclick="triggerSearch()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold shadow-xs flex items-center space-x-1.5 transition-all">
+            <button type="button" data-action="trigger-search" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold shadow-sm flex items-center space-x-1.5 transition-all">
               <i data-lucide="filter" class="w-4 h-4"></i>
               <span>立即检索</span>
             </button>
-            <button onclick="resetFilters()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-sm font-medium transition-all" title="重置全部筛选条件">
+            <button type="button" data-action="reset-filters" aria-label="重置全部筛选条件" title="重置全部筛选条件" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-sm font-medium transition-all">
               <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
             </button>
           </div>
         </div>
 
         <!-- Filter Grid -->
-        <div class="pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-          
+        <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+
           <!-- Filter: Year Range -->
           <div class="space-y-1.5">
-            <label class="font-semibold text-slate-700 flex justify-between">
+            <label for="filter-year-min" class="font-semibold text-slate-700 flex justify-between">
               <span>考试年份区间</span>
               <span id="year-range-display" class="text-blue-600 font-bold">1952 - 2026</span>
             </label>
             <div class="flex items-center space-x-2">
-              <input type="number" id="filter-year-min" min="1952" max="2026" value="1952" class="w-20 px-2 py-1 border border-slate-200 rounded-lg text-center font-mono">
+              <input type="number" id="filter-year-min" min="1952" max="2026" value="1952" aria-label="起始年份" class="w-20 px-2 py-1 border border-slate-200 rounded-lg text-center font-mono">
               <span class="text-slate-400">至</span>
-              <input type="number" id="filter-year-max" min="1952" max="2026" value="2026" class="w-20 px-2 py-1 border border-slate-200 rounded-lg text-center font-mono">
+              <label for="filter-year-max" class="sr-only">结束年份</label>
+              <input type="number" id="filter-year-max" min="1952" max="2026" value="2026" aria-label="结束年份" class="w-20 px-2 py-1 border border-slate-200 rounded-lg text-center font-mono">
             </div>
             <div class="flex flex-wrap gap-1 pt-1">
-              <button onclick="setYearPreset(2026, 2026)" class="px-1.5 py-0.5 bg-slate-100 hover:bg-blue-50 hover:text-blue-600 rounded text-[11px]">2026真题</button>
-              <button onclick="setYearPreset(2020, 2026)" class="px-1.5 py-0.5 bg-slate-100 hover:bg-blue-50 hover:text-blue-600 rounded text-[11px]">新高考(20-26)</button>
-              <button onclick="setYearPreset(2000, 2019)" class="px-1.5 py-0.5 bg-slate-100 hover:bg-blue-50 hover:text-blue-600 rounded text-[11px]">新课标(00-19)</button>
-              <button onclick="setYearPreset(1977, 1984)" class="px-1.5 py-0.5 bg-slate-100 hover:bg-blue-50 hover:text-blue-600 rounded text-[11px]">恢复期(77-84)</button>
-              <button onclick="setYearPreset(1952, 1965)" class="px-1.5 py-0.5 bg-slate-100 hover:bg-blue-50 hover:text-blue-600 rounded text-[11px]">建国期(52-65)</button>
+              <button type="button" data-action="year-preset" data-min="2026" data-max="2026" class="px-1.5 py-0.5 bg-slate-100 hover:bg-blue-50 hover:text-blue-600 rounded text-[11px]">2026真题</button>
+              <button type="button" data-action="year-preset" data-min="2020" data-max="2026" class="px-1.5 py-0.5 bg-slate-100 hover:bg-blue-50 hover:text-blue-600 rounded text-[11px]">新高考(20-26)</button>
+              <button type="button" data-action="year-preset" data-min="2000" data-max="2019" class="px-1.5 py-0.5 bg-slate-100 hover:bg-blue-50 hover:text-blue-600 rounded text-[11px]">新课标(00-19)</button>
+              <button type="button" data-action="year-preset" data-min="1977" data-max="1984" class="px-1.5 py-0.5 bg-slate-100 hover:bg-blue-50 hover:text-blue-600 rounded text-[11px]">恢复期(77-84)</button>
+              <button type="button" data-action="year-preset" data-min="1952" data-max="1965" class="px-1.5 py-0.5 bg-slate-100 hover:bg-blue-50 hover:text-blue-600 rounded text-[11px]">建国期(52-65)</button>
             </div>
           </div>
 
-          <!-- Filter: Province / Region -->
+          <!-- Filter: Province / Region & Track -->
           <div class="space-y-1.5">
-            <label class="font-semibold text-slate-700">省份 / 卷别</label>
+            <label for="filter-province" class="font-semibold text-slate-700 block">省份 / 卷别</label>
             <select id="filter-province" class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500">
               <option value="全部">全部省份/卷别</option>
-              <option value="全国">全国卷 (全国I/II/甲/乙/新课标)</option>
-              <option value="北京">北京卷</option>
-              <option value="上海">上海卷</option>
-              <option value="天津">天津卷</option>
-              <option value="江苏">江苏卷</option>
-              <option value="浙江">浙江卷</option>
-              <option value="山东">山东卷</option>
-              <option value="广东">广东卷</option>
-              <option value="湖北">湖北卷</option>
-              <option value="湖南">湖南卷</option>
-              <option value="四川">四川卷</option>
-              <option value="陕西">陕西卷</option>
-              <option value="福建">福建卷</option>
-              <option value="安徽">安徽卷</option>
-              <option value="江西">江西卷</option>
-              <option value="重庆">重庆卷</option>
-              <option value="辽宁">辽宁卷</option>
             </select>
             <div class="flex items-center space-x-2 pt-1">
-              <label class="font-semibold text-slate-700">模式:</label>
+              <label for="filter-track" class="font-semibold text-slate-700 shrink-0">模式:</label>
               <select id="filter-track" class="w-full px-2 py-1 bg-white border border-slate-200 rounded-lg">
                 <option value="全部">全部文理模式</option>
-                <option value="新高考">新高考 (不分文理)</option>
-                <option value="理科">理科数学</option>
-                <option value="文科">文科数学</option>
-                <option value="全国统考">历史统考卷</option>
-                <option value="春考">春季高考</option>
               </select>
             </div>
           </div>
 
           <!-- Filter: Section & Difficulty -->
           <div class="space-y-1.5">
-            <label class="font-semibold text-slate-700">试题题型</label>
+            <label for="filter-section" class="font-semibold text-slate-700 block">试题题型</label>
             <select id="filter-section" class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg">
               <option value="全部">全部题型</option>
-              <option value="单选">单项选择题</option>
-              <option value="多选">多项选择题 (新高考特有)</option>
-              <option value="填空">填空题</option>
-              <option value="解答">解答题 / 大题</option>
-              <option value="附加">附加题 / 选考题</option>
+              <option value="单选题">单项选择题</option>
+              <option value="多选题">多项选择题 (新高考特有)</option>
+              <option value="填空题">填空题</option>
+              <option value="解答题">解答题 / 大题</option>
+              <option value="选考">选考题 / 选做题</option>
+              <option value="附加">附加题</option>
             </select>
             <div class="flex items-center space-x-2 pt-1">
-              <label class="font-semibold text-slate-700">难度:</label>
+              <label for="filter-difficulty" class="font-semibold text-slate-700 shrink-0">难度:</label>
               <select id="filter-difficulty" class="w-full px-2 py-1 bg-white border border-slate-200 rounded-lg">
                 <option value="全部">全部难度</option>
                 <option value="基础">基础题 (易)</option>
@@ -435,22 +381,12 @@
 
           <!-- Filter: Category & Switches -->
           <div class="space-y-1.5">
-            <label class="font-semibold text-slate-700">十大数学知识域</label>
+            <label for="filter-category" class="font-semibold text-slate-700 block">核心数学知识域</label>
             <select id="filter-category" class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg font-medium text-slate-800">
               <option value="全部">全部知识域 (All Topics)</option>
-              <option value="函数与导数">函数与导数 (微积分/极值/切线)</option>
-              <option value="平面解析几何">平面解析几何 (圆锥曲线/定点定值)</option>
-              <option value="立体几何与空间向量">立体几何与空间向量 (二面角/外接球)</option>
-              <option value="三角函数与解三角形">三角函数与解三角形 (正余弦定理)</option>
-              <option value="数列">数列 (等差等比/求和/放缩)</option>
-              <option value="概率与统计">概率与统计 (分布列/期望/回归)</option>
-              <option value="平面向量与复数">平面向量与复数 (数量积/复平面)</option>
-              <option value="集合与常用逻辑用语">集合与常用逻辑用语 (充要条件)</option>
-              <option value="不等式">不等式 (均值/柯西/线性规划)</option>
-              <option value="初等代数与传统几何">初等代数与传统几何 (50年代多项式)</option>
             </select>
             <div class="flex items-center space-x-3 pt-2">
-              <label class="flex items-center space-x-1 cursor-pointer">
+              <label for="filter-has-image" class="flex items-center space-x-1.5 cursor-pointer">
                 <input type="checkbox" id="filter-has-image" class="rounded text-blue-600 focus:ring-blue-500">
                 <span class="text-slate-600">仅看有配图</span>
               </label>
@@ -458,11 +394,10 @@
           </div>
 
         </div>
-
       </div>
 
-      <!-- Result Status Bar -->
-      <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+      <!-- Result Status Bar + Sort Dropdown -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 px-1">
         <div>
           <span>找到符合条件的真题：</span>
           <span id="result-total-count" class="font-bold text-slate-900 text-sm">--</span>
@@ -472,9 +407,18 @@
           </span>
         </div>
         <div class="flex items-center space-x-2">
-          <span>排序方式: 年份降序 (新考题优先)</span>
+          <label for="filter-sort" class="text-slate-500 font-medium">排序方式:</label>
+          <select id="filter-sort" class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:ring-1 focus:ring-blue-500">
+            <option value="year_desc">最新年份优先</option>
+            <option value="year_asc">最早年份优先</option>
+            <option value="difficulty_asc">难度由易到难</option>
+            <option value="difficulty_desc">难度由难到易</option>
+          </select>
         </div>
       </div>
+
+      <!-- Explorer Error Banner -->
+      <div id="explorer-error-banner" class="hidden"></div>
 
       <!-- Question Cards List Container -->
       <div id="questions-container" class="space-y-4">
@@ -482,7 +426,7 @@
       </div>
 
       <!-- Pagination -->
-      <div id="pagination-container" class="flex items-center justify-center space-x-2 py-6">
+      <div id="pagination-container" class="flex flex-wrap items-center justify-center gap-2 py-6">
         <!-- Rendered dynamically -->
       </div>
 
@@ -492,44 +436,118 @@
     <!-- TAB 2: 历年命题规律深度全景大屏 (Analytics) -->
     <!-- ================================================================ -->
     <section id="tab-analytics" class="hidden space-y-6">
-      
+
       <!-- Top Title & Audience Perspective Switcher -->
-      <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-900 text-white rounded-3xl p-6 sm:p-8 shadow-md relative overflow-hidden">
+      <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-900 text-white rounded-3xl p-5 sm:p-8 shadow-md relative overflow-hidden">
         <div class="relative z-10 space-y-3">
-          <div class="inline-flex items-center space-x-2 bg-blue-500/20 text-blue-300 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-xs border border-blue-400/30">
+          <div class="inline-flex items-center space-x-2 bg-blue-500/20 text-blue-300 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-sm border border-blue-400/30">
             <i data-lucide="compass" class="w-3.5 h-3.5"></i>
-            <span>75年高考数学命题深度研判 · 1952-2026</span>
+            <span id="analytics-span-label">75年高考数学命题深度研判 · 1952-2026</span>
           </div>
           <h2 class="text-xl sm:text-2xl font-black tracking-tight text-white">
             高考数学全景命题深度大数据大屏
           </h2>
           <p class="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
-            专为<strong>高考考生、家长与高中数学教师</strong>打造的命题规律与备考决策系统。深入剖析试卷 150 分黄金得分盘面、六大主干模块权重演变、各省市命题哲学差异及未来命题风向标。
+            专为<strong>高考考生、家长与高中数学教师</strong>打造的命题规律与备考决策系统。基于全库真题动态呈现 75 年知识域演进趋势、全国 32 省市考情热力分布、150 分得分盘面与命题风向标。
           </p>
 
           <!-- Perspective Tabs -->
           <div class="pt-2 flex flex-wrap items-center gap-2">
             <span class="text-xs text-slate-400 font-medium mr-1">决策视角切换：</span>
-            <button id="perspective-btn-student" onclick="setAnalyticsPerspective('student')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-xs">
+            <button type="button" id="perspective-btn-student" data-action="set-perspective" data-role="student" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-sm">
               🎓 考生备战提分指南
             </button>
-            <button id="perspective-btn-parent" onclick="setAnalyticsPerspective('parent')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-white/10 hover:bg-white/20 text-slate-200">
+            <button type="button" id="perspective-btn-parent" data-action="set-perspective" data-role="parent" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-white/10 hover:bg-white/20 text-slate-200">
               👨‍👩‍👧 家长陪考策略认知
             </button>
-            <button id="perspective-btn-teacher" onclick="setAnalyticsPerspective('teacher')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-white/10 hover:bg-white/20 text-slate-200">
+            <button type="button" id="perspective-btn-teacher" data-action="set-perspective" data-role="teacher" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-white/10 hover:bg-white/20 text-slate-200">
               🧑‍🏫 教师命题与二轮教研
             </button>
           </div>
         </div>
       </div>
 
+      <!-- Analytics Error Banner -->
+      <div id="analytics-error-banner" class="hidden"></div>
+
       <!-- Dynamic Perspective Content Container -->
-      <div id="analytics-perspective-content" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
-        <!-- Filled dynamically by app.js based on selected perspective -->
+      <div id="analytics-perspective-content" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <!-- Filled dynamically by app.js -->
+      </div>
+
+      <!-- NEW Phase 4 Section A: 1952-2026 历年核心知识域演进趋势图 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900 flex items-center space-x-2">
+              <i data-lucide="trending-up" class="w-5 h-5 text-blue-600"></i>
+              <span>1952–2026 历年核心知识域与难度演进趋势</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">实时读取全库 64 个考试年份趋势数据，透视六大主干知识域占比与基础/中档/压轴难度梯度变迁</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <div class="bg-slate-100 p-0.5 rounded-lg inline-flex items-center space-x-1">
+              <button type="button" id="trend-mode-category" data-action="trend-mode" data-mode="category" class="px-2.5 py-1 rounded-md font-semibold bg-white text-blue-700 shadow-sm">六大知识域</button>
+              <button type="button" id="trend-mode-difficulty" data-action="trend-mode" data-mode="difficulty" class="px-2.5 py-1 rounded-md font-semibold text-slate-600 hover:text-slate-900">难度梯度</button>
+            </div>
+            <div class="flex flex-wrap gap-1">
+              <button type="button" data-action="trend-era" data-era="all" class="trend-era-btn px-2 py-1 rounded-lg bg-blue-600 text-white font-semibold text-[11px]">全时段</button>
+              <button type="button" data-action="trend-era" data-era="2020-2026" class="trend-era-btn px-2 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-[11px]">新高考(20-26)</button>
+              <button type="button" data-action="trend-era" data-era="2010-2019" class="trend-era-btn px-2 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-[11px]">新课标(10-19)</button>
+              <button type="button" data-action="trend-era" data-era="2000-2009" class="trend-era-btn px-2 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-[11px]">自主命题(00-09)</button>
+              <button type="button" data-action="trend-era" data-era="1952-1999" class="trend-era-btn px-2 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-[11px]">早期(52-99)</button>
+            </div>
+          </div>
+        </div>
+        <div class="h-72 sm:h-80 relative" id="chart-year-trends-wrap">
+          <canvas id="chart-year-trends"></canvas>
+        </div>
+      </div>
+
+      <!-- NEW Phase 4 Section B: 全国 32 省市试卷规模与考情热力分布看板 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900 flex items-center space-x-2">
+              <i data-lucide="map" class="w-5 h-5 text-emerald-600"></i>
+              <span>全国 32 省市真题规模与考情热力分布看板</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">点击任意省市卡片或柱状图，即可一键跳转至该省市历年完整真题套卷库</p>
+          </div>
+          <span id="province-count-badge" class="bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full text-xs font-bold">覆盖全国 32 个命题主体</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
+          <!-- Interactive Heatmap Tile Grid (3 cols) -->
+          <div class="lg:col-span-3 space-y-2">
+            <div class="flex items-center justify-between text-[11px] text-slate-500">
+              <span>省市题量热力矩阵（点击直达套卷）</span>
+              <span class="flex items-center gap-1">
+                <span>少</span>
+                <span class="w-3 h-3 rounded bg-blue-50 border border-blue-200 inline-block"></span>
+                <span class="w-3 h-3 rounded bg-blue-200 inline-block"></span>
+                <span class="w-3 h-3 rounded bg-blue-400 inline-block"></span>
+                <span class="w-3 h-3 rounded bg-blue-600 inline-block"></span>
+                <span>多</span>
+              </span>
+            </div>
+            <div id="province-heatmap-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <!-- Dynamically rendered -->
+            </div>
+          </div>
+
+          <!-- Top 15 Horizontal Bar Chart (2 cols) -->
+          <div class="lg:col-span-2 space-y-2">
+            <div class="text-xs font-bold text-slate-700">真题收录量 Top 15 省市 / 卷种排行</div>
+            <div class="h-80 relative" id="chart-province-bar-wrap">
+              <canvas id="chart-province-bar"></canvas>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Section 1: 150-Point Exam Score Architecture & Difficulty Ladder -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
             <h3 class="text-base font-extrabold text-slate-900 flex items-center space-x-2">
@@ -543,14 +561,13 @@
 
         <!-- 3 Tier Cards -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-          <!-- Basic Tier -->
           <div class="border border-emerald-200 bg-emerald-50/40 rounded-xl p-4 space-y-2">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-1">
               <span class="font-extrabold text-emerald-800 text-sm flex items-center space-x-1">
                 <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
                 <span>基础得分基本盘 (必拿分)</span>
               </span>
-              <span class="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[11px]">75 ~ 85 分 (约55%)</span>
+              <span class="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[11px] shrink-0">75 ~ 85 分</span>
             </div>
             <p class="text-slate-600 text-[11px] leading-relaxed">
               <strong>考查范围：</strong>集合与常用逻辑、复数、平面向量数量积、三角恒等基本求值、立体几何线面垂直证明(第1问)、统计抽样直方图。
@@ -560,14 +577,13 @@
             </div>
           </div>
 
-          <!-- Medium Tier -->
           <div class="border border-blue-200 bg-blue-50/40 rounded-xl p-4 space-y-2">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-1">
               <span class="font-extrabold text-blue-800 text-sm flex items-center space-x-1">
                 <i data-lucide="trending-up" class="w-4 h-4 text-blue-600"></i>
                 <span>中档区分攻坚区 (突破分)</span>
               </span>
-              <span class="bg-blue-100 text-blue-800 font-bold px-2 py-0.5 rounded text-[11px]">40 ~ 45 分 (约28%)</span>
+              <span class="bg-blue-100 text-blue-800 font-bold px-2 py-0.5 rounded text-[11px] shrink-0">40 ~ 45 分</span>
             </div>
             <p class="text-slate-600 text-[11px] leading-relaxed">
               <strong>考查范围：</strong>多选前两题、空间向量求二面角与线面角、解几第1问求轨迹方程/离心率、导数切线与单调区间、全概率公式与分布列。
@@ -577,14 +593,13 @@
             </div>
           </div>
 
-          <!-- Advanced Tier -->
           <div class="border border-purple-200 bg-purple-50/40 rounded-xl p-4 space-y-2">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-1">
               <span class="font-extrabold text-purple-800 text-sm flex items-center space-x-1">
                 <i data-lucide="award" class="w-4 h-4 text-purple-600"></i>
                 <span>高分压轴决胜区 (冲刺分)</span>
               </span>
-              <span class="bg-purple-100 text-purple-800 font-bold px-2 py-0.5 rounded text-[11px]">20 ~ 25 分 (约17%)</span>
+              <span class="bg-purple-100 text-purple-800 font-bold px-2 py-0.5 rounded text-[11px] shrink-0">20 ~ 25 分</span>
             </div>
             <p class="text-slate-600 text-[11px] leading-relaxed">
               <strong>考查范围：</strong>多选第11题复杂代数几何综合、填空第14题新情境开放探索、导数极值点偏移/隐零点/不等式构造、第19题新定义探究。
@@ -621,7 +636,7 @@
       </div>
 
       <!-- Section 2: Core Knowledge Pillars 75-Year Analysis & Exam Matrix -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
           <div>
             <h3 class="text-base font-extrabold text-slate-900 flex items-center space-x-2">
@@ -630,32 +645,26 @@
             </h3>
             <p class="text-xs text-slate-500 mt-0.5">函数导数与圆锥曲线双雄鼎立，立体几何与现代统计稳健赋能</p>
           </div>
-          <span class="text-xs text-slate-400 font-mono">1952-2026 全样本统计</span>
+          <span class="text-xs text-slate-400 font-mono hidden sm:inline">1952-2026 全样本统计</span>
         </div>
 
-        <!-- Charts Row: Average Score Bar & Category Pie -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="space-y-2">
-            <div class="text-xs font-bold text-slate-700 flex items-center space-x-1">
-              <span>六大核心板块平均分值权重对比 (卷面150分分布)</span>
-            </div>
-            <div class="h-64">
+            <div class="text-xs font-bold text-slate-700">六大核心板块平均分值权重对比 (卷面150分分布)</div>
+            <div class="h-64 relative" id="chart-pillars-score-wrap">
               <canvas id="chart-pillars-score"></canvas>
             </div>
           </div>
           <div class="space-y-2">
-            <div class="text-xs font-bold text-slate-700 flex items-center space-x-1">
-              <span>75年高考数学核心板块总题量分布占比</span>
-            </div>
-            <div class="h-64">
+            <div class="text-xs font-bold text-slate-700">75年高考数学核心板块总题量分布占比</div>
+            <div class="h-64 relative" id="chart-category-pie-wrap">
               <canvas id="chart-category-pie"></canvas>
             </div>
           </div>
         </div>
 
-        <!-- Pillars Detailed Table -->
         <div class="overflow-x-auto pt-2">
-          <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
+          <table class="w-full min-w-[680px] text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
             <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-[11px]">
               <tr>
                 <th class="py-2.5 px-3">核心知识域</th>
@@ -667,14 +676,13 @@
               </tr>
             </thead>
             <tbody id="pillars-table-body" class="divide-y divide-slate-100 text-slate-600">
-              <!-- Populated dynamically by app.js -->
             </tbody>
           </table>
         </div>
       </div>
 
       <!-- Section 3: Regional Signatures & Provincial Radar -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div>
             <h3 class="text-base font-extrabold text-slate-900 flex items-center space-x-2">
@@ -684,8 +692,8 @@
             <p class="text-xs text-slate-500 mt-0.5">自主命题与全国卷的地域特色、思维导向与提分对策</p>
           </div>
           <div class="flex items-center space-x-2">
-            <label class="text-xs font-semibold text-slate-700">切换卷种/省市：</label>
-            <select id="provincial-selector" onchange="renderProvincialProfile()" class="text-xs border border-slate-300 rounded-lg px-3 py-1.5 bg-slate-50 font-bold text-slate-800 focus:ring-2 focus:ring-blue-500">
+            <label for="provincial-selector" class="text-xs font-semibold text-slate-700">切换卷种/省市：</label>
+            <select id="provincial-selector" class="text-xs border border-slate-300 rounded-lg px-3 py-1.5 bg-slate-50 font-bold text-slate-800 focus:ring-2 focus:ring-blue-500">
               <option value="新高考全国I卷">新高考全国I卷 (苏鲁粤闽等)</option>
               <option value="新高考全国II卷">新高考全国II卷 (辽黑吉桂等)</option>
               <option value="北京卷">北京自主命题卷</option>
@@ -697,14 +705,10 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-2">
-          <!-- Left: Profile Description -->
-          <div class="lg:col-span-2 space-y-3" id="provincial-detail-card">
-            <!-- Dynamically populated -->
-          </div>
-          <!-- Right: Radar Chart -->
+          <div class="lg:col-span-2 space-y-3" id="provincial-detail-card"></div>
           <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50 flex flex-col justify-between">
             <div class="text-xs font-bold text-slate-700 mb-2">五维能力考查雷达画像</div>
-            <div class="h-60">
+            <div class="h-60 relative" id="chart-provincial-radar-wrap">
               <canvas id="chart-provincial-radar"></canvas>
             </div>
           </div>
@@ -713,29 +717,21 @@
 
       <!-- Section 4: 75-Year Evolution & 2026+ Future Trends -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        
-        <!-- Historical Eras -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
           <h3 class="text-base font-extrabold text-slate-900 flex items-center space-x-2">
             <i data-lucide="history" class="w-5 h-5 text-blue-600"></i>
             <span>75 年高考数学命题哲学五大演进纪元</span>
           </h3>
-          <div class="space-y-3 text-xs" id="eras-cards-container">
-            <!-- Populated from analysis json in app.js -->
-          </div>
+          <div class="space-y-3 text-xs" id="eras-cards-container"></div>
         </div>
 
-        <!-- 2026+ Future Trends -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
           <h3 class="text-base font-extrabold text-slate-900 flex items-center space-x-2">
             <i data-lucide="sparkles" class="w-5 h-5 text-indigo-600"></i>
             <span>2026+ 未来高考数学命题三大核心风向标</span>
           </h3>
-          <div class="space-y-3 text-xs" id="future-trends-container">
-            <!-- Populated from analysis json in app.js -->
-          </div>
+          <div class="space-y-3 text-xs" id="future-trends-container"></div>
         </div>
-
       </div>
 
     </section>
@@ -743,84 +739,132 @@
     <!-- ================================================================ -->
     <!-- TAB 3: 智能组卷中心 (Composer) -->
     <!-- ================================================================ -->
-    <section id="tab-composer" class="hidden space-y-6">
-      
-      <!-- Composer Top Bar -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-lg font-extrabold text-slate-900 flex items-center space-x-2">
-            <i data-lucide="book-open-check" class="w-5 h-5 text-blue-600"></i>
-            <span>智能组卷与试卷排版工作台</span>
-          </h2>
-          <p class="text-xs text-slate-500 mt-1">支持自由选题组卷、预设标准卷一键生成、学生模考打印版与教师详解版双模式导出。</p>
+    <section id="tab-composer" class="hidden space-y-5">
+
+      <!-- Composer Top Bar (.no-print!) -->
+      <div class="no-print bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center space-x-2">
+              <i data-lucide="book-open-check" class="w-5 h-5 text-blue-600"></i>
+              <span>专业级智能组卷与试卷排版工作台</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">支持拖拽/上下排序、单题改分、一键“换一题”、微专题突破、学生在线模考判分及 PDF / XeLaTeX / Markdown 多格式导出。</p>
+          </div>
+
+          <!-- Quick Smart Presets -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-action="smart-compose" data-preset="new_gaokao_standard" class="px-3 py-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-lg text-xs font-semibold shadow-sm flex items-center space-x-1.5 transition-all">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>新高考19题标准卷 (150分)</span>
+            </button>
+            <button type="button" data-action="smart-compose" data-preset="timed_objective" class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-xs font-semibold transition-all">
+              <span>⏱ 小题限时练 (14题/73分)</span>
+            </button>
+            <button type="button" data-action="smart-compose" data-preset="high_order_focus" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg text-xs font-medium transition-all">
+              <span>压轴大题专题突破卷</span>
+            </button>
+            <button type="button" data-action="smart-compose" data-preset="full_paper" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium transition-all">
+              <span>载入2026全国I卷真题</span>
+            </button>
+          </div>
         </div>
 
-        <!-- Quick Smart Presets -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="smartCompose('new_gaokao_standard')" class="px-3 py-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-lg text-xs font-semibold shadow-xs flex items-center space-x-1.5 transition-all">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-            <span>一键生成新高考19题标准卷 (150分)</span>
+        <!-- Micro-Topic Drill Preset Bar -->
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-bold text-indigo-700 flex items-center space-x-1">
+            <i data-lucide="target" class="w-3.5 h-3.5"></i>
+            <span>微专题突破卷：</span>
+          </span>
+          <label for="composer-topic-category" class="sr-only">选择专题知识域</label>
+          <select id="composer-topic-category" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800">
+            <option value="函数与导数">函数与导数</option>
+            <option value="平面解析几何">平面解析几何</option>
+            <option value="立体几何与空间向量">立体几何与空间向量</option>
+            <option value="三角函数与解三角形">三角函数与解三角形</option>
+            <option value="数列">数列</option>
+            <option value="概率与统计">概率与统计</option>
+          </select>
+          <label for="composer-topic-count" class="sr-only">选择专题题量</label>
+          <select id="composer-topic-count" class="px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700">
+            <option value="6">6 题</option>
+            <option value="8" selected>8 题</option>
+            <option value="10">10 题</option>
+            <option value="12">12 题</option>
+          </select>
+          <button type="button" data-action="compose-topic-drill" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold shadow-sm transition-all">
+            生成专题突破卷
           </button>
-          <button onclick="smartCompose('high_order_focus')" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg text-xs font-medium transition-all">
-            <span>压轴大题专题突破卷</span>
-          </button>
-          <button onclick="smartCompose('full_paper')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium transition-all">
-            <span>载入2026全国I卷真题</span>
-          </button>
+          <span class="text-slate-400 text-[11px] ml-auto hidden sm:inline">提示：拖动题卡左侧把手或点击 ↑/↓ 按钮可实时调整题目顺序</span>
         </div>
       </div>
 
-      <!-- Paper Statistics & Mode Switch Bar -->
-      <div class="bg-slate-100/80 rounded-xl p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
-        <div class="flex items-center space-x-4">
+      <!-- Composer Error Banner -->
+      <div id="composer-error-banner" class="hidden no-print"></div>
+
+      <!-- Paper Statistics & Mode Switch Bar (.no-print!) -->
+      <div class="no-print bg-slate-100/80 rounded-xl p-3 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 text-xs">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
           <span class="font-semibold text-slate-700">当前卷面：</span>
           <span>总题数：<strong id="paper-q-count" class="text-blue-600 font-bold text-sm">0</strong> 题</span>
-          <span>预估总分：<strong id="paper-total-score" class="text-emerald-600 font-bold text-sm">0</strong> 分</span>
+          <span>实时总分：<strong id="paper-total-score" class="text-emerald-600 font-bold text-sm">0</strong> 分</span>
+          <span id="paper-score-target-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-600">目标 150 分</span>
           <span id="paper-diff-ratio" class="text-slate-500">难度配比：-</span>
         </div>
 
-        <div class="flex items-center space-x-2">
-          <span class="text-slate-500 font-medium">预览模式:</span>
+        <div class="flex flex-wrap items-center gap-2">
           <div class="bg-white border border-slate-200 p-0.5 rounded-lg flex items-center space-x-1">
-            <button id="view-mode-student" onclick="setPaperViewMode('student')" class="px-2.5 py-1 rounded text-xs font-semibold bg-blue-600 text-white transition-all">学生模考版 (无答案)</button>
-            <button id="view-mode-teacher" onclick="setPaperViewMode('teacher')" class="px-2.5 py-1 rounded text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-all">教师解析版 (含全解)</button>
+            <button type="button" id="view-mode-student" data-action="paper-view-mode" data-mode="student" class="px-2.5 py-1 rounded text-xs font-semibold bg-blue-600 text-white transition-all">学生模考版 (可刷题)</button>
+            <button type="button" id="view-mode-teacher" data-action="paper-view-mode" data-mode="teacher" class="px-2.5 py-1 rounded text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-all">教师解析版 (含全解)</button>
           </div>
 
-          <button onclick="printPaper()" class="px-3 py-1 bg-slate-800 hover:bg-black text-white rounded-lg text-xs font-semibold flex items-center space-x-1 shadow-xs transition-all">
+          <button type="button" data-action="print-paper" class="px-3 py-1.5 bg-slate-800 hover:bg-black text-white rounded-lg text-xs font-semibold flex items-center space-x-1 shadow-sm transition-all">
             <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-            <span>打印 / 存为PDF</span>
+            <span>打印 / PDF</span>
           </button>
-          <button onclick="exportPaperLatex()" class="px-2.5 py-1 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-lg text-xs font-medium">
-            <span>导出 LaTeX</span>
+          <button type="button" data-action="export-paper-latex" class="px-2.5 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-lg text-xs font-medium">
+            <span>导出 XeLaTeX</span>
+          </button>
+          <button type="button" data-action="export-paper-markdown" class="px-2.5 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-lg text-xs font-medium">
+            <span>导出 Markdown</span>
           </button>
         </div>
       </div>
 
+      <!-- Student Interactive Mock Exam Timer & Grading Bar for Composer (.no-print!) -->
+      <div id="composer-quiz-bar" class="hidden no-print bg-indigo-50/60 border border-indigo-200 rounded-xl p-3 space-y-3 text-xs">
+        <!-- Populated dynamically when composedPaper has questions in student mode -->
+      </div>
+
       <!-- Composed Exam Paper Preview Container (Designed for Print & Screen) -->
-      <div id="composed-paper-view" class="bg-white rounded-2xl border border-slate-200 p-8 shadow-xs min-h-[500px] space-y-6 printable-paper">
-        
-        <!-- Paper Header -->
+      <div id="composed-paper-view" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 shadow-sm min-h-[500px] space-y-6 printable-paper">
+
+        <!-- Dynamic Paper Header -->
         <div class="text-center pb-6 border-b-2 border-slate-900 space-y-2">
-          <div class="text-xs tracking-widest text-slate-500 font-semibold uppercase">普通高等学校招生全国统一考试模拟试卷</div>
-          <h1 id="paper-title-display" class="text-2xl font-black text-slate-900 tracking-tight">2026年普通高等学校招生全国统一考试数学试卷</h1>
-          <div class="text-xs text-slate-600 flex items-center justify-center space-x-6 pt-1 font-serif">
-            <span>考试时间：120 分钟</span>
-            <span>试卷满分：150 分</span>
-            <span>命题模式：新高考国家标准卷</span>
+          <div id="paper-subtitle-display" class="text-xs tracking-widest text-slate-500 font-semibold uppercase">普通高等学校招生全国统一考试模拟试卷</div>
+          <div class="flex items-center justify-center gap-2">
+            <h1 id="paper-title-display" class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">2026年普通高等学校招生全国统一考试数学模拟试卷</h1>
+            <button type="button" data-action="edit-paper-title" aria-label="编辑试卷标题" title="修改试卷标题" class="no-print p-1 text-slate-400 hover:text-blue-600 rounded">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
           </div>
-          <!-- Student exam info box -->
+          <div class="text-xs text-slate-600 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 pt-1 font-serif">
+            <span id="paper-meta-time">考试时间：120 分钟</span>
+            <span id="paper-meta-score">试卷满分：150 分</span>
+            <span id="paper-meta-mode">命题模式：新高考标准卷（学生模考版）</span>
+          </div>
           <div class="student-info-grid max-w-md mx-auto pt-3 grid grid-cols-3 gap-2 text-xs border border-dashed border-slate-300 p-2 rounded">
-            <span>姓名：<span class="border-b border-slate-400 inline-block w-20"></span></span>
-            <span>准考证号：<span class="border-b border-slate-400 inline-block w-20"></span></span>
-            <span>考场座位：<span class="border-b border-slate-400 inline-block w-12"></span></span>
+            <span>姓名：<span class="border-b border-slate-400 inline-block w-16 sm:w-20"></span></span>
+            <span>准考证号：<span class="border-b border-slate-400 inline-block w-14 sm:w-20"></span></span>
+            <span>考场座位：<span class="border-b border-slate-400 inline-block w-10 sm:w-12"></span></span>
           </div>
         </div>
 
         <!-- Paper Body Questions -->
-        <div id="composed-questions-list" class="space-y-6">
+        <div id="composed-questions-list" class="space-y-5">
           <div class="text-center py-12 text-slate-400">
             <i data-lucide="file-plus" class="w-10 h-10 mx-auto stroke-1 mb-2"></i>
-            <p>试卷篮为空，请点击上方“一键生成新高考19题标准卷”或在“题库检索”中添加试题！</p>
+            <p class="text-sm">试卷篮为空，请点击上方“新高考19题标准卷”、“小题限时练”或在“单题检索”中添加试题！</p>
           </div>
         </div>
 
@@ -829,28 +873,29 @@
     </section>
 
     <!-- ================================================================ -->
-    <!-- TAB 4: 试题改编工坊 (Adaptor) -->
+    <!-- TAB 4: 精编母题变式工坊 (Adaptor) -->
     <!-- ================================================================ -->
     <section id="tab-adaptor" class="hidden space-y-6">
-      
-      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-5">
-        
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-5">
+
         <!-- Header -->
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
           <div>
-            <h2 class="text-lg font-extrabold text-slate-900 flex items-center space-x-2">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center space-x-2">
               <i data-lucide="wand-2" class="w-5 h-5 text-indigo-600"></i>
-              <span>高考真题 AI 变式与改编工坊 (Problem Adaptor & Variant Studio)</span>
+              <span>精编母题变式工坊（基于题库结构化参数）</span>
             </h2>
             <p class="text-xs text-slate-500 mt-1">
-              解构真题内核数学模型，支持<strong>参数化变式、逆向提问、模型外推与高阶追问</strong>四大科学改编体系，赋能分层教学与举一反三。
+              基于题库全量结构化改编参数（可变参数、核心不变量与变式策略）与审校精编母题库，支持<strong>参数化变式、逆向提问、情境迁移与高阶拓展</strong>四大教研模板与实时在线编辑。
             </p>
           </div>
-          
+
           <!-- UID Loader Box -->
           <div class="flex items-center space-x-2 text-xs">
-            <input id="adaptor-custom-uid" type="text" placeholder="输入真题UID，如 GK-2026-national_paper_1-19" class="px-3 py-1.5 border border-slate-300 rounded-lg w-64 text-xs font-mono focus:ring-2 focus:ring-indigo-500">
-            <button onclick="loadCustomUidAdaptation()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold flex items-center space-x-1 shadow-xs transition-all">
+            <label for="adaptor-custom-uid" class="sr-only">输入真题 UID</label>
+            <input id="adaptor-custom-uid" type="text" placeholder="输入真题UID，如 GK-2026-national_paper_1-19" class="px-3 py-1.5 border border-slate-300 rounded-lg w-56 sm:w-64 text-xs font-mono focus:ring-2 focus:ring-indigo-500">
+            <button type="button" data-action="load-custom-uid" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold flex items-center space-x-1 shadow-sm transition-all shrink-0">
               <i data-lucide="search" class="w-3.5 h-3.5"></i>
               <span>载入母题</span>
             </button>
@@ -861,25 +906,25 @@
         <div class="space-y-1.5">
           <div class="text-xs font-bold text-slate-700 flex items-center space-x-1">
             <i data-lucide="bookmark" class="w-3.5 h-3.5 text-blue-600"></i>
-            <span>六大高考高频典型母题快捷载入：</span>
+            <span>六大高考高频精编母题（人工审校 24 道完整变式与解析）：</span>
           </div>
           <div class="flex flex-wrap gap-2 text-xs">
-            <button id="curated-btn-0" onclick="loadCuratedAdaptation(0)" class="curated-btn px-2.5 py-1.5 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg font-semibold transition-all">
+            <button type="button" id="curated-btn-0" data-action="load-curated" data-index="0" class="curated-btn px-2.5 py-1.5 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg font-semibold transition-all">
               📐 导数与中心对称压轴 (2024新I 18题)
             </button>
-            <button id="curated-btn-1" onclick="loadCuratedAdaptation(1)" class="curated-btn px-2.5 py-1.5 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 rounded-lg text-slate-700 font-medium transition-all">
+            <button type="button" id="curated-btn-1" data-action="load-curated" data-index="1" class="curated-btn px-2.5 py-1.5 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 rounded-lg text-slate-700 font-medium transition-all">
               🔵 椭圆离心率与弦长面积 (2024新I 16题)
             </button>
-            <button id="curated-btn-2" onclick="loadCuratedAdaptation(2)" class="curated-btn px-2.5 py-1.5 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 rounded-lg text-slate-700 font-medium transition-all">
+            <button type="button" id="curated-btn-2" data-action="load-curated" data-index="2" class="curated-btn px-2.5 py-1.5 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 rounded-lg text-slate-700 font-medium transition-all">
               🧊 线面垂直与二面角综合 (2024新I 17题)
             </button>
-            <button id="curated-btn-3" onclick="loadCuratedAdaptation(3)" class="curated-btn px-2.5 py-1.5 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 rounded-lg text-slate-700 font-medium transition-all">
+            <button type="button" id="curated-btn-3" data-action="load-curated" data-index="3" class="curated-btn px-2.5 py-1.5 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 rounded-lg text-slate-700 font-medium transition-all">
               📈 创新数列与可分性整除 (2024新I 19题)
             </button>
-            <button id="curated-btn-4" onclick="loadCuratedAdaptation(4)" class="curated-btn px-2.5 py-1.5 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 rounded-lg text-slate-700 font-medium transition-all">
+            <button type="button" id="curated-btn-4" data-action="load-curated" data-index="4" class="curated-btn px-2.5 py-1.5 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 rounded-lg text-slate-700 font-medium transition-all">
               🎲 状态转移概率与期望 (2023新I 21题)
             </button>
-            <button id="curated-btn-5" onclick="loadCuratedAdaptation(5)" class="curated-btn px-2.5 py-1.5 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 rounded-lg text-slate-700 font-medium transition-all">
+            <button type="button" id="curated-btn-5" data-action="load-curated" data-index="5" class="curated-btn px-2.5 py-1.5 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 rounded-lg text-slate-700 font-medium transition-all">
               🔺 解三角形边角与面积最值 (2024新I 15题)
             </button>
           </div>
@@ -887,7 +932,7 @@
 
         <!-- Adaptation Strategies Selector (4 Dimensions) -->
         <div class="bg-indigo-50/60 border border-indigo-100 rounded-xl p-3 space-y-2">
-          <div class="text-xs font-bold text-indigo-950 flex items-center justify-between">
+          <div class="text-xs font-bold text-indigo-950 flex flex-wrap items-center justify-between gap-2">
             <span class="flex items-center space-x-1.5">
               <i data-lucide="sliders" class="w-4 h-4 text-indigo-600"></i>
               <span>选择改编变式维度与策略：</span>
@@ -895,20 +940,20 @@
             <span id="current-strategy-badge" class="bg-indigo-600 text-white px-2 py-0.5 rounded text-[11px] font-semibold">当前策略：参数与系数变式</span>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-            <button id="strategy-btn-param" onclick="selectAdaptationStrategy('param')" class="strategy-btn active p-2.5 rounded-lg border text-left transition-all bg-white border-indigo-500 shadow-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+            <button type="button" id="strategy-btn-param" data-action="select-strategy" data-strategy="param" class="strategy-btn active p-2.5 rounded-lg border text-left transition-all bg-white border-indigo-500 shadow-sm">
               <div class="font-bold text-indigo-900">🔢 参数与系数变式</div>
               <div class="text-[11px] text-slate-500 mt-0.5">保持骨架，调整参数常数与约束</div>
             </button>
-            <button id="strategy-btn-inverse" onclick="selectAdaptationStrategy('inverse')" class="strategy-btn p-2.5 rounded-lg border text-left transition-all bg-slate-50/80 border-slate-200 hover:bg-white text-slate-700">
+            <button type="button" id="strategy-btn-inverse" data-action="select-strategy" data-strategy="inverse" class="strategy-btn p-2.5 rounded-lg border text-left transition-all bg-slate-50/80 border-slate-200 hover:bg-white text-slate-700">
               <div class="font-bold text-slate-800">🔄 条件与结论逆转</div>
               <div class="text-[11px] text-slate-500 mt-0.5">已知最值/定点反求初始函数参数</div>
             </button>
-            <button id="strategy-btn-context" onclick="selectAdaptationStrategy('context')" class="strategy-btn p-2.5 rounded-lg border text-left transition-all bg-slate-50/80 border-slate-200 hover:bg-white text-slate-700">
+            <button type="button" id="strategy-btn-context" data-action="select-strategy" data-strategy="context" class="strategy-btn p-2.5 rounded-lg border text-left transition-all bg-slate-50/80 border-slate-200 hover:bg-white text-slate-700">
               <div class="font-bold text-slate-800">🌐 模型外推与情境迁移</div>
               <div class="text-[11px] text-slate-500 mt-0.5">纯数迁移至实际科技/三维几何</div>
             </button>
-            <button id="strategy-btn-extension" onclick="selectAdaptationStrategy('extension')" class="strategy-btn p-2.5 rounded-lg border text-left transition-all bg-slate-50/80 border-slate-200 hover:bg-white text-slate-700">
+            <button type="button" id="strategy-btn-extension" data-action="select-strategy" data-strategy="extension" class="strategy-btn p-2.5 rounded-lg border text-left transition-all bg-slate-50/80 border-slate-200 hover:bg-white text-slate-700">
               <div class="font-bold text-slate-800">🚀 阶梯拔高与追问拓展</div>
               <div class="text-[11px] text-slate-500 mt-0.5">引入新高考19题模式新定义设问</div>
             </button>
@@ -917,32 +962,37 @@
 
         <!-- Adaptor Workspace Grid (Mother vs Variant) -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
-          
+
           <!-- Left: Mother Question Card -->
           <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/40 space-y-3 flex flex-col justify-between">
             <div class="space-y-3">
-              <div class="flex items-center justify-between text-xs border-b border-slate-200 pb-2">
+              <div class="flex items-center justify-between text-xs border-b border-slate-200 pb-2 gap-2">
                 <span class="font-bold text-slate-800 flex items-center space-x-1">
                   <i data-lucide="book-open" class="w-4 h-4 text-blue-600"></i>
                   <span>【母题原题档案】</span>
                 </span>
-                <span id="adaptor-orig-uid" class="font-mono text-blue-600 font-bold bg-blue-50 px-2 py-0.5 rounded">GK-2026-national_paper_1-19</span>
+                <span id="adaptor-orig-uid" class="font-mono text-blue-600 font-bold bg-blue-50 px-2 py-0.5 rounded truncate">--</span>
               </div>
-              <div id="adaptor-orig-paper" class="text-xs text-slate-500 font-medium">来源试卷：2026年普通高等学校招生全国统一考试数学卷（全国I卷）</div>
-              
-              <!-- Mother Body -->
-              <div class="space-y-1">
+              <div id="adaptor-orig-paper" class="text-xs text-slate-500 font-medium">载入中...</div>
+
+              <!-- Mother Body + Options + Images -->
+              <div class="space-y-1.5">
                 <span class="text-xs font-semibold text-slate-700">原题题干：</span>
-                <div id="adaptor-orig-body" class="text-sm bg-white p-4 rounded-xl border border-slate-200 text-slate-800 leading-relaxed font-serif min-h-[140px]">
-                  <!-- Populated dynamically -->
+                <div id="adaptor-orig-body" class="question-body whitespace-pre-wrap text-sm bg-white p-4 rounded-xl border border-slate-200 text-slate-800 leading-relaxed font-serif min-h-[120px]">
                 </div>
+                <div id="adaptor-orig-options" class="hidden"></div>
+                <div id="adaptor-orig-images" class="hidden"></div>
               </div>
 
               <!-- Mother Tags -->
               <div id="adaptor-orig-tags" class="flex flex-wrap gap-1 text-[11px]"></div>
 
+              <!-- Structured DB Adaptation Parameters Card -->
+              <div id="adaptor-structured-params" class="hidden bg-white border border-indigo-200/80 rounded-xl p-3 text-xs space-y-2">
+              </div>
+
               <!-- Mother Solution Accordion -->
-              <div class="pt-2">
+              <div class="pt-1">
                 <details class="group bg-white border border-slate-200 rounded-lg text-xs overflow-hidden">
                   <summary class="cursor-pointer px-3 py-2 bg-slate-50 font-semibold text-slate-700 flex items-center justify-between">
                     <span>查看母题官方标准解答与参考答案</span>
@@ -950,7 +1000,7 @@
                   </summary>
                   <div class="p-3 border-t border-slate-100 space-y-2 bg-white font-serif">
                     <div><strong>参考答案：</strong><span id="adaptor-orig-answer" class="text-amber-700 font-mono"></span></div>
-                    <div class="text-slate-600 leading-relaxed" id="adaptor-orig-solution"></div>
+                    <div class="text-slate-600 leading-relaxed whitespace-pre-wrap" id="adaptor-orig-solution"></div>
                   </div>
                 </details>
               </div>
@@ -958,34 +1008,32 @@
 
             <div class="text-[11px] text-slate-400 pt-2 border-t border-slate-200 flex items-center justify-between">
               <span>母题考查核心能力：运算求解与通性通法</span>
-              <button onclick="copyOrigLatex()" class="text-blue-600 hover:underline">复制母题 LaTeX</button>
+              <button type="button" data-action="copy-orig-latex" class="text-blue-600 hover:underline font-medium">复制母题 LaTeX</button>
             </div>
           </div>
 
-          <!-- Right: AI Variant Generation & Editable Studio -->
+          <!-- Right: Variant Studio -->
           <div class="border border-indigo-200 bg-indigo-50/20 rounded-xl p-4 space-y-4 flex flex-col justify-between">
             <div class="space-y-4">
-              <div class="flex items-center justify-between text-xs border-b border-indigo-100 pb-2">
+              <div class="flex items-center justify-between text-xs border-b border-indigo-100 pb-2 gap-2">
                 <span class="font-bold text-indigo-950 flex items-center space-x-1.5">
                   <i data-lucide="sparkles" class="w-4 h-4 text-indigo-600"></i>
-                  <span>【智能变式试题工作台 (支持实时编辑)】</span>
+                  <span>【精编变式工作台 (支持实时编辑)】</span>
                 </span>
-                <span id="adaptor-variant-tag" class="bg-indigo-100 text-indigo-800 font-semibold px-2 py-0.5 rounded text-[11px]">新高考改编版</span>
+                <span id="adaptor-variant-tag" class="bg-indigo-100 text-indigo-800 font-semibold px-2 py-0.5 rounded text-[11px]">精编变式版</span>
               </div>
 
               <!-- Strategy Intent Insight -->
               <div id="adaptor-intent-box" class="bg-white/80 p-2.5 rounded-lg border border-indigo-100 text-xs text-indigo-900 leading-relaxed">
-                <!-- Intent description -->
               </div>
 
               <!-- Live KaTeX Preview Card -->
               <div class="space-y-1.5">
                 <div class="flex items-center justify-between text-xs font-semibold text-slate-700">
                   <span>变式排版实时渲染预览：</span>
-                  <span class="text-[10px] text-slate-400 font-mono">KaTeX 数学公式原生渲染</span>
+                  <span class="text-[10px] text-slate-400 font-mono">KaTeX 数学公式安全渲染</span>
                 </div>
-                <div id="adaptor-preview-box" class="bg-white p-4 rounded-xl border border-indigo-200 text-slate-900 text-sm leading-relaxed font-serif min-h-[140px] shadow-xs">
-                  <!-- Rendered dynamically -->
+                <div id="adaptor-preview-box" class="bg-white p-4 rounded-xl border border-indigo-200 text-slate-900 text-sm leading-relaxed font-serif min-h-[140px] shadow-sm">
                 </div>
               </div>
 
@@ -997,16 +1045,16 @@
                 </summary>
                 <div class="p-3 border-t border-slate-100 space-y-3">
                   <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">变式题干文本 (支持 LaTeX 公式 $...$)：</label>
-                    <textarea id="edit-variant-body" oninput="updateVariantPreviewFromEdit()" rows="4" class="w-full text-xs font-serif border border-slate-300 rounded p-2 focus:ring-2 focus:ring-indigo-500"></textarea>
+                    <label for="edit-variant-body" class="block text-[11px] font-bold text-slate-700 mb-1">变式题干文本 (支持 LaTeX 公式 $...$)：</label>
+                    <textarea id="edit-variant-body" rows="4" class="w-full text-xs font-serif border border-slate-300 rounded p-2 focus:ring-2 focus:ring-indigo-500"></textarea>
                   </div>
                   <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">参考答案：</label>
-                    <input id="edit-variant-answer" oninput="updateVariantPreviewFromEdit()" type="text" class="w-full text-xs font-mono border border-slate-300 rounded p-1.5 focus:ring-2 focus:ring-indigo-500">
+                    <label for="edit-variant-answer" class="block text-[11px] font-bold text-slate-700 mb-1">参考答案：</label>
+                    <input id="edit-variant-answer" type="text" class="w-full text-xs font-mono border border-slate-300 rounded p-1.5 focus:ring-2 focus:ring-indigo-500">
                   </div>
                   <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">分步推导与评分标准：</label>
-                    <textarea id="edit-variant-solution" oninput="updateVariantPreviewFromEdit()" rows="4" class="w-full text-xs font-serif border border-slate-300 rounded p-2 focus:ring-2 focus:ring-indigo-500"></textarea>
+                    <label for="edit-variant-solution" class="block text-[11px] font-bold text-slate-700 mb-1">分步推导与评分标准：</label>
+                    <textarea id="edit-variant-solution" rows="4" class="w-full text-xs font-serif border border-slate-300 rounded p-2 focus:ring-2 focus:ring-indigo-500"></textarea>
                   </div>
                 </div>
               </details>
@@ -1016,19 +1064,19 @@
             <!-- Actions Bar -->
             <div class="pt-3 border-t border-indigo-100 flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center space-x-2 text-xs">
-                <button onclick="copyVariantLatex()" class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg font-medium shadow-xs">
+                <button type="button" data-action="copy-variant-latex" class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg font-medium shadow-sm">
                   📋 复制 LaTeX
                 </button>
-                <button onclick="copyVariantMarkdown()" class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg font-medium shadow-xs">
+                <button type="button" data-action="copy-variant-markdown" class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg font-medium shadow-sm">
                   📝 复制 Markdown
                 </button>
               </div>
 
               <div class="flex items-center space-x-2 text-xs">
-                <button onclick="printMotherVariantComparison()" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg font-semibold shadow-xs">
+                <button type="button" data-action="print-variant-comparison" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg font-semibold shadow-sm">
                   🖨️ 导出母题+变式讲义
                 </button>
-                <button onclick="addCurrentVariantToBasket()" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold shadow-xs flex items-center space-x-1.5">
+                <button type="button" data-action="add-variant-to-basket" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold shadow-sm flex items-center space-x-1.5">
                   <i data-lucide="shopping-cart" class="w-4 h-4"></i>
                   <span>加入试卷篮</span>
                 </button>
@@ -1043,30 +1091,97 @@
 
     </section>
 
+    <!-- ================================================================ -->
+    <!-- TAB 5: 个人错题本与收藏夹 (Wrong-Question Notebook) -->
+    <!-- ================================================================ -->
+    <section id="tab-wrongbook" class="hidden space-y-6">
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-slate-900 flex items-center space-x-2">
+              <i data-lucide="bookmark-check" class="w-5 h-5 text-rose-600"></i>
+              <span>个人错题本与高频收藏夹</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">本地持久化存储个人错题与易错反思笔记，支持归因分类、JSON 备份导入，以及一键生成专属“错题巩固卷”。</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <button type="button" data-action="compose-from-wrongbook" class="px-3.5 py-2 bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-700 hover:to-amber-700 text-white rounded-lg font-bold shadow-sm flex items-center space-x-1.5 transition-all">
+              <i data-lucide="file-check-2" class="w-4 h-4"></i>
+              <span>一键生成错题巩固卷</span>
+            </button>
+            <button type="button" data-action="export-wrongbook" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold flex items-center space-x-1">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>导出备份 JSON</span>
+            </button>
+            <button type="button" data-action="trigger-import-wrongbook" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold flex items-center space-x-1">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>导入恢复</span>
+            </button>
+            <input type="file" id="wrongbook-import-input" accept="application/json,.json" class="hidden" aria-label="选择错题本 JSON 备份文件">
+          </div>
+        </div>
+
+        <!-- Wrongbook Stats Strip -->
+        <div id="wrongbook-stats-strip" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Wrongbook Filters -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-2 border-t border-slate-100">
+          <div class="space-y-1">
+            <label for="wrongbook-filter-category" class="font-semibold text-slate-700 block">按知识域筛选</label>
+            <select id="wrongbook-filter-category" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800">
+              <option value="全部">全部知识域</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label for="wrongbook-filter-reason" class="font-semibold text-slate-700 block">按错因归类筛选</label>
+            <select id="wrongbook-filter-reason" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800">
+              <option value="全部">全部错因标签</option>
+              <option value="概念不清">概念不清</option>
+              <option value="计算失误">计算失误</option>
+              <option value="审题偏差">审题偏差</option>
+              <option value="思路受阻">思路受阻</option>
+              <option value="未分类">未分类</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label for="wrongbook-filter-keyword" class="font-semibold text-slate-700 block">检索错题或笔记</label>
+            <input type="text" id="wrongbook-filter-keyword" placeholder="搜索题干、UID 或个人笔记..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+          </div>
+        </div>
+      </div>
+
+      <!-- Wrongbook Items List -->
+      <div id="wrongbook-list" class="space-y-4">
+        <!-- Populated dynamically -->
+      </div>
+
+    </section>
+
   </main>
 
   <!-- Floating Exam Basket Drawer Modal -->
-  <div id="basket-drawer" class="fixed inset-0 z-50 overflow-hidden hidden">
-    <!-- Backdrop -->
-    <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity" onclick="closeBasketDrawer()"></div>
-    
-    <div class="fixed inset-y-0 right-0 max-w-full flex pl-10">
+  <div id="basket-drawer" role="dialog" aria-modal="true" aria-labelledby="basket-drawer-title" class="fixed inset-0 z-50 overflow-hidden hidden">
+    <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity" data-action="close-basket"></div>
+
+    <div class="fixed inset-y-0 right-0 max-w-full flex pl-8 sm:pl-10">
       <div class="w-screen max-w-md bg-white shadow-2xl flex flex-col">
-        
+
         <!-- Drawer Header -->
         <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
           <div class="flex items-center space-x-2">
             <i data-lucide="shopping-cart" class="w-5 h-5 text-amber-600"></i>
-            <h3 class="font-bold text-slate-900">我的试卷篮 (<span id="drawer-basket-count">0</span>)</h3>
+            <h3 id="basket-drawer-title" class="font-bold text-slate-900">我的试卷篮 (<span id="drawer-basket-count">0</span>)</h3>
           </div>
-          <button onclick="closeBasketDrawer()" class="text-slate-400 hover:text-slate-600 p-1">
+          <button type="button" data-action="close-basket" aria-label="关闭试卷篮" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
 
         <!-- Drawer Content List -->
         <div id="basket-items-list" class="flex-1 overflow-y-auto p-4 space-y-3">
-          <!-- Dynamically populated -->
         </div>
 
         <!-- Drawer Footer -->
@@ -1076,8 +1191,8 @@
             <span>预估满分：<strong id="drawer-total-score" class="text-blue-600 font-bold">0</strong> 分</span>
           </div>
           <div class="flex space-x-2">
-            <button onclick="clearBasket()" class="flex-1 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-semibold">清空试卷篮</button>
-            <button onclick="proceedToComposeFromBasket()" class="flex-2 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-xs">生成并编辑试卷</button>
+            <button type="button" data-action="clear-basket" class="flex-1 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-semibold">清空试卷篮</button>
+            <button type="button" data-action="compose-from-basket" class="flex-[2] py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-sm">生成并编辑试卷</button>
           </div>
         </div>
 
@@ -1085,96 +1200,72 @@
     </div>
   </div>
 
-  <!-- Full Exam Paper Reader Modal (整卷全屏沉浸式阅读与打印) -->
-  <div id="full-paper-modal" class="fixed inset-0 z-50 overflow-y-auto hidden bg-slate-900/60 backdrop-blur-xs">
-    <div class="min-h-screen px-2 sm:px-6 py-6 flex items-center justify-center">
-      <div class="w-full max-w-5xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col border border-slate-200">
-        
+  <!-- Full Exam Paper Reader Modal (整卷全屏沉浸式阅读、在线刷题与打印) -->
+  <div id="full-paper-modal" role="dialog" aria-modal="true" aria-labelledby="reader-paper-title" class="fixed inset-0 z-50 overflow-y-auto hidden bg-slate-900/60 backdrop-blur-sm">
+    <div class="min-h-screen px-2 sm:px-6 py-4 sm:py-6 flex items-center justify-center">
+      <div class="w-full max-w-5xl bg-white rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col border border-slate-200">
+
         <!-- Sticky Modal Header -->
-        <div class="bg-slate-900 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20 shadow-md">
-          <div class="flex items-center space-x-3">
-            <span class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-sm">卷</span>
-            <div>
-              <h2 id="reader-paper-title" class="text-base sm:text-lg font-black tracking-tight text-white">2026年全国I卷</h2>
-              <div id="reader-paper-meta" class="text-xs text-slate-300 flex items-center space-x-2 pt-0.5">
-                <!-- Badges -->
+        <div class="bg-slate-900 text-white px-4 sm:px-6 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20 shadow-md">
+          <div class="flex items-center space-x-3 min-w-0">
+            <span class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-sm shrink-0">卷</span>
+            <div class="min-w-0">
+              <h2 id="reader-paper-title" class="text-sm sm:text-lg font-black tracking-tight text-white truncate">试卷加载中</h2>
+              <div id="reader-paper-meta" class="text-xs text-slate-300 flex flex-wrap items-center gap-1.5 pt-0.5">
               </div>
             </div>
           </div>
 
           <!-- Header Controls -->
-          <div class="flex flex-wrap items-center gap-2 text-xs">
-            <button id="reader-btn-toggle-mode" onclick="toggleReaderMode()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 rounded-lg font-semibold transition-all">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
+            <button type="button" id="reader-btn-toggle-mode" data-action="toggle-reader-mode" class="px-2.5 sm:px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 rounded-lg font-semibold transition-all">
               <i data-lucide="eye" class="w-3.5 h-3.5 inline mr-1"></i>
-              <span id="reader-mode-label">切换学生模考版 (无答案)</span>
+              <span id="reader-mode-label">切换学生模考版 (交互刷题)</span>
             </button>
 
-            <button onclick="addCurrentReaderPaperToBasket()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-semibold shadow-xs transition-all">
+            <button type="button" data-action="share-reader-paper" aria-label="复制本卷分享链接" title="复制本卷分享链接" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg font-medium flex items-center space-x-1">
+              <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">分享</span>
+            </button>
+
+            <button type="button" data-action="add-reader-paper-basket" class="px-2.5 sm:px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-semibold shadow-sm transition-all">
               <i data-lucide="shopping-cart" class="w-3.5 h-3.5 inline mr-1"></i>
               <span>全卷入篮</span>
             </button>
 
-            <button onclick="printReaderPaper()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-semibold shadow-xs transition-all">
+            <button type="button" data-action="print-reader-paper" class="px-2.5 sm:px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-semibold shadow-sm transition-all">
               <i data-lucide="printer" class="w-3.5 h-3.5 inline mr-1"></i>
-              <span>打印/存PDF</span>
+              <span>打印/PDF</span>
             </button>
 
-            <button onclick="exportReaderPaperLatex()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg">
+            <button type="button" data-action="export-reader-latex" class="px-2 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg">
               LaTeX
             </button>
 
-            <button onclick="exportReaderPaperMarkdown()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg">
+            <button type="button" data-action="export-reader-markdown" class="px-2 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg">
               MD
             </button>
 
-            <button onclick="closeFullPaperModal()" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-all ml-1">
+            <button type="button" data-action="close-reader" aria-label="关闭整卷阅读窗口" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-all ml-1">
               <i data-lucide="x" class="w-5 h-5"></i>
             </button>
           </div>
         </div>
 
+        <!-- Reader Interactive Student Exam Timer & Grading Bar (.no-print!) -->
+        <div id="reader-quiz-bar" class="hidden no-print bg-indigo-50/90 border-b border-indigo-200 px-4 sm:px-8 py-3 text-xs">
+        </div>
+
         <!-- Scrollable Paper Body -->
-        <div id="reader-paper-content" class="p-8 sm:p-12 overflow-y-auto max-h-[85vh] bg-white space-y-8 font-serif printable-paper">
-          <!-- Populated dynamically by app.js -->
+        <div id="reader-paper-content" class="p-5 sm:p-10 overflow-y-auto max-h-[82vh] bg-white space-y-6 font-serif printable-paper">
         </div>
 
       </div>
     </div>
   </div>
 
-  <!-- Single Question Detail Modal -->
-  <div id="question-modal" class="fixed inset-0 z-50 overflow-y-auto hidden">
-    <div class="min-h-screen px-4 text-center flex items-center justify-center">
-      <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity" onclick="closeQuestionModal()"></div>
-      <div class="inline-block w-full max-w-3xl my-8 p-6 text-left bg-white rounded-2xl shadow-xl transform transition-all relative z-10 space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-          <div class="flex items-center space-x-2">
-            <span id="modal-uid" class="font-mono text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded"></span>
-            <span id="modal-paper-name" class="text-xs font-semibold text-slate-700"></span>
-          </div>
-          <button onclick="closeQuestionModal()" class="text-slate-400 hover:text-slate-600">
-            <i data-lucide="x" class="w-5 h-5"></i>
-          </button>
-        </div>
-        
-        <div id="modal-body" class="text-sm text-slate-800 leading-relaxed font-serif"></div>
-        <div id="modal-options" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs"></div>
-        
-        <div class="border-t border-slate-100 pt-3 space-y-3">
-          <div class="bg-amber-50/60 border border-amber-200/80 rounded-xl p-3">
-            <div class="text-xs font-bold text-amber-900 flex items-center space-x-1">
-              <i data-lucide="check-circle" class="w-4 h-4 text-amber-600"></i>
-              <span>参考答案：<span id="modal-answer" class="font-mono text-amber-700 ml-1"></span></span>
-            </div>
-          </div>
-          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4">
-            <div class="text-xs font-bold text-slate-700 mb-2">详细解答与推导过程：</div>
-            <div id="modal-solution" class="text-xs text-slate-700 leading-relaxed font-serif space-y-2"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+  <!-- Non-blocking Toast Notification Container -->
+  <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
 
   <footer class="bg-white border-t border-slate-200 py-6 mt-12 text-center text-xs text-slate-500">
     <div class="max-w-7xl mx-auto px-4 space-y-1.5 leading-relaxed">
@@ -1184,6 +1275,6 @@
     </div>
   </footer>
 
-  <script src="/app.js"></script>
+  <script defer src="/app.js"></script>
 </body>
 </html>
